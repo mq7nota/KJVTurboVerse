@@ -1,4 +1,16 @@
-![KingJamesPureBibleSearch logo](./programs/KJVCanOpener/images/BethelPictures/king-james-purebiblesearch_logo_250x169.png)
+# KJV Turbo Verse
+
+**KJV Turbo Verse is an unofficial, modified fork of [King James Pure Bible Search](https://github.com/dewhisna/KingJamesPureBibleSearch) by Donna Whisnant (Dewtronics).** It is not affiliated with or endorsed by the original author. Please report problems with this version here, not to her.
+
+**Changes from the original (December 30, 2026):**
+
+- The search panel can be made much narrower, with shorter labels to fit
+- The "Press Ctrl+D…" hover reminders are removed
+- Added a recipe for building the Windows version on GitHub
+
+This version is licensed under the GPL-3.0, like the original. The original copyright notices are kept, and the original README follows.
+
+---
 
 Description
 -----------
