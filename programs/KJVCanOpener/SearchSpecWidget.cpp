@@ -70,7 +70,7 @@ CSearchSpecWidget::CSearchSpecWidget(CBibleDatabasePtr pBibleDatabase, bool bHav
 
 	// Create pushButton for inserting a new Search Phrase:
 	QKeySequence ksAddSearchPhrase(QKeySequence(Qt::CTRL | Qt::Key_P));
-	QString strAddButtonText = tr("Add Phrase to Search Criteria", "MainMenu");
+	QString strAddButtonText = tr("Add Phrase", "MainMenu");
 	strAddButtonText += QString(" (%1)").arg(ksAddSearchPhrase.toString(QKeySequence::NativeText));
 	m_buttonAddSearchPhrase.setText(strAddButtonText);
 	m_buttonAddSearchPhrase.setShortcut(ksAddSearchPhrase);
@@ -87,7 +87,8 @@ CSearchSpecWidget::CSearchSpecWidget(CBibleDatabasePtr pBibleDatabase, bool bHav
 	m_pLayoutPhrases->addWidget(&m_frameAddCopySeparator);
 
 	// Create pushButton for Copying Search Phrase Summary:
-	m_buttonCopySummary.setText(tr("&Copy Search Phrase Summary to Clipboard", "MainMenu"));
+	m_buttonCopySummary.setText(tr("&Copy Summary", "MainMenu"));
+	m_buttonCopySummary.setToolTip(tr("Copy Search Phrase Summary to Clipboard", "MainMenu"));
 	m_buttonCopySummary.adjustSize();				// Must adjust size here so its height() will be correct or else addSearchPhrase() won't set correct height for the scroll area
 	connect(&m_buttonCopySummary, SIGNAL(clicked()), this, SIGNAL(copySearchPhraseSummary()));
 	m_pLayoutPhrases->addWidget(&m_buttonCopySummary);
@@ -106,7 +107,7 @@ CSearchSpecWidget::CSearchSpecWidget(CBibleDatabasePtr pBibleDatabase, bool bHav
 
 	QTimer::singleShot(0, pFirstSearchPhraseEditor, SLOT(focusEditor()));
 
-	ui.scrollAreaSearchPhrases->setMinimumSize(m_pLayoutPhrases->sizeHint().width() +
+	ui.scrollAreaSearchPhrases->setMinimumSize(m_pLayoutPhrases->minimumSize().width() +
 							ui.scrollAreaSearchPhrases->verticalScrollBar()->sizeHint().width() +
 							ui.scrollAreaSearchPhrases->frameWidth() * 2,
 							m_pLayoutPhrases->sizeHint().height() /* pFirstSearchPhraseEditor->sizeHint() */);
@@ -394,7 +395,7 @@ void CSearchSpecWidget::resizeScrollAreaLayout()
 	int nHeight = 0;
 	int nWidth = 0;
 	for (int ndx=0; ndx<m_lstSearchPhraseEditors.size(); ++ndx) {
-		if (ndx == 0) nWidth = m_lstSearchPhraseEditors.at(ndx)->sizeHint().width();
+		if (ndx == 0) nWidth = m_lstSearchPhraseEditors.at(ndx)->minimumSizeHint().width();
 		nHeight += m_lstSearchPhraseEditors.at(ndx)->sizeHint().height();
 	}
 	nHeight += m_buttonAddSearchPhrase.height();

@@ -789,7 +789,7 @@ void CSearchPhraseEdit::en_phraseChanged()
 
 void CSearchPhraseEdit::phraseStatisticsChanged() const
 {
-	QString strTemp = tr("Number of Occurrences:", "Statistics") + QString(" ");
+	QString strTemp = tr("Occurrences:", "Statistics") + QString(" ");
 	if (parsedPhrase()->isDuplicate()) {
 		strTemp += tr("(Duplicate)", "Statistics");
 	} else {

@@ -79,17 +79,17 @@
            <property name="spacing">
             <number>0</number>
            </property>
-           <item row="0" column="0">
+           <item row="0" column="0" colspan="3">
             <widget class="QLabel" name="lblOccurrenceCount">
              <property name="toolTip">
               <string>Occurrence Count for this Phrase: Contributing/Selected Text/Whole Bible</string>
              </property>
              <property name="text">
-              <string>Number of Occurrences: 000000/000000/000000</string>
+              <string>Occurrences: 000000/000000/000000</string>
              </property>
             </widget>
            </item>
-           <item row="0" column="1" rowspan="2">
+           <item row="1" column="1">
             <spacer name="horizontalSpacer">
              <property name="orientation">
               <enum>Qt::Horizontal</enum>
@@ -102,7 +102,7 @@
              </property>
             </spacer>
            </item>
-           <item row="0" column="2" rowspan="2">
+           <item row="1" column="2">
             <layout class="QHBoxLayout" name="horizontalLayout">
              <property name="spacing">
               <number>0</number>
@@ -208,7 +208,7 @@
            <item row="1" column="0">
             <widget class="QLabel" name="lblPhrase">
              <property name="text">
-              <string>Word or Phrase to find:</string>
+              <string>Find:</string>
              </property>
              <property name="buddy">
               <cstring>editPhrase</cstring>
@@ -225,7 +225,7 @@
              </property>
              <property name="minimumSize">
               <size>
-               <width>240</width>
+               <width>100</width>
                <height>24</height>
               </size>
              </property>
@@ -309,11 +309,14 @@
         </layout>
        </item>
        <item row="1" column="0">
-        <layout class="QHBoxLayout" name="horizontalLayout_4">
-         <property name="spacing">
+        <layout class="QGridLayout" name="gridLayout_4">
+         <property name="horizontalSpacing">
           <number>6</number>
          </property>
-         <item>
+         <property name="verticalSpacing">
+          <number>0</number>
+         </property>
+         <item row="0" column="0">
           <widget class="QCheckBox" name="chkCaseSensitive">
            <property name="sizePolicy">
             <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
@@ -328,11 +331,11 @@
             <string>Enable Case Sensitivity when Matching this Search Phrase</string>
            </property>
            <property name="text">
-            <string>Case Sensitive</string>
+            <string>Case</string>
            </property>
           </widget>
          </item>
-         <item>
+         <item row="0" column="1">
           <widget class="QCheckBox" name="chkAccentSensitive">
            <property name="sizePolicy">
             <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
@@ -347,11 +350,11 @@
             <string>Enable Accent Matching Sensitivity when using Foreign Language Bible Databases</string>
            </property>
            <property name="text">
-            <string>Accent/Ligature Sensitive</string>
+            <string>Accent</string>
            </property>
           </widget>
          </item>
-         <item>
+         <item row="1" column="0">
           <widget class="QCheckBox" name="chkExclude">
            <property name="sizePolicy">
             <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
@@ -370,7 +373,7 @@
            </property>
           </widget>
          </item>
-         <item>
+         <item row="0" column="2">
           <spacer name="horizontalSpacer_3">
            <property name="orientation">
             <enum>Qt::Horizontal</enum>
@@ -383,7 +386,7 @@
            </property>
           </spacer>
          </item>
-         <item>
+         <item row="1" column="1">
           <widget class="QCheckBox" name="chkDisable">
            <property name="sizePolicy">
             <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
@@ -428,7 +431,10 @@
             </sizepolicy>
            </property>
            <property name="sizeAdjustPolicy">
-            <enum>QComboBox::AdjustToContents</enum>
+            <enum>QComboBox::AdjustToMinimumContentsLengthWithIcon</enum>
+           </property>
+           <property name="minimumContentsLength">
+            <number>5</number>
            </property>
           </widget>
          </item>
@@ -447,7 +453,7 @@
       </sizepolicy>
      </property>
      <property name="text">
-      <string>Show Matching Words/Phrases</string>
+      <string>Matching Phrases</string>
      </property>
      <property name="checkable">
       <bool>true</bool>

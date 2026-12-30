@@ -276,7 +276,7 @@ bool CVerseListDelegate::helpEvent(QHelpEvent *event, QAbstractItemView *view, c
 //						return true;
 //					}
 
-					QToolTip::showText(event->globalPos(), tr("Press %1 to see Phrase Details", "MainMenu").arg(QKeySequence(Qt::CTRL | Qt::Key_D).toString(QKeySequence::NativeText)), view);
+					// No hover reminder here: Ctrl+D still shows the Phrase Details
 					return true;
 				}
 			} else if (pSearchResultsView->viewMode() == CVerseListModel::VVME_HIGHLIGHTERS) {

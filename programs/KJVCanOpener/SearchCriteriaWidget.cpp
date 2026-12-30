@@ -47,6 +47,9 @@ CSearchCriteriaWidget::CSearchCriteriaWidget(QWidget *parent) :
 	ui.comboSearchScope->setToolTip(tr("Select Search Scope", "MainMenu"));
 	ui.comboSearchScope->setStatusTip(tr("Set Search Scope Mode for phrase searches", "MainMenu"));
 
+	// The combo can be narrower than its entries, so keep the dropped list wide enough to read:
+	ui.comboSearchScope->view()->setMinimumWidth(ui.comboSearchScope->view()->sizeHintForColumn(0) + 8);
+
 	// Set Initial Mode:
 	ui.comboSearchScope->setCurrentIndex(ui.comboSearchScope->findData(m_SearchCriteria.searchScopeMode()));
 
