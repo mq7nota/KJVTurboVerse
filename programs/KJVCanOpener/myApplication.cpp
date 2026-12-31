@@ -2000,9 +2000,9 @@ void CMyApplication::showHelpManual()
 #else
 	QFileInfo fiHelpDoc(initialAppDirPath(), g_constrHelpDocFilename);
 	if ((!fiHelpDoc.exists()) || (!QDesktopServices::openUrl(QUrl::fromLocalFile(fiHelpDoc.absoluteFilePath())))) {
-		displayWarning(activeWindow(), applicationName(), tr("Unable to open the KJV Turbo Verse Users Manual.\n"
+		displayWarning(activeWindow(), applicationName(), tr("Unable to open the PureBibleSearch User Manual.\n"
 											   "Verify that you have a PDF Viewer, such as Adobe Acrobat, installed.\n"
-											   "And check installation of KJV Turbo Verse User Manual at:\n\n"
+											   "And check installation of the PureBibleSearch User Manual at:\n\n"
 											   "%1", "Errors").arg(QDir::toNativeSeparators(fiHelpDoc.absoluteFilePath())));
 	}
 #endif

@@ -3207,10 +3207,10 @@ void CKJVCanOpener::addHelpMenu(QMainWindow *pMainWindow, QToolBar *pToolBar) co
 	QAction *pAction = nullptr;
 
 #ifndef VNCSERVER
-	pAction = pHelpMenu->addAction(QIcon(":/res/help_book.png"), tr("&Help", "MainMenu"), g_pMyApplication, SLOT(showHelpManual()));
+	pAction = pHelpMenu->addAction(QIcon(":/res/help_book.png"), tr("PureBibleSearch's User &Manual", "MainMenu"), g_pMyApplication, SLOT(showHelpManual()));
 	pAction->setShortcut(QKeySequence(Qt::SHIFT | Qt::Key_F1));
-	pAction->setStatusTip(tr("Display the Users Manual", "MainMenu"));
-	pAction->setToolTip(tr("Display the Users Manual", "MainMenu"));
+	pAction->setStatusTip(tr("Display the User Manual of the original program, King James Pure Bible Search", "MainMenu"));
+	pAction->setToolTip(tr("Display the User Manual of the original program, King James Pure Bible Search", "MainMenu"));
 
 	pAction = pHelpMenu->addAction(QIcon(":/res/package_network-128.png"), tr("Original Program: PureBibleSearch.com...", "MainMenu"), g_pMyApplication, SLOT(gotoPureBibleSearchDotCom()));
 	pAction->setShortcut(QKeySequence(Qt::Key_F2));
