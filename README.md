@@ -7,6 +7,8 @@
 - The search panel can be made much narrower, with shorter labels to fit
 - The "Press Ctrl+D…" hover reminders are removed
 - Added a recipe for building the Windows version on GitHub
+- New name, icon, splash screen and About box
+- Settings are kept separate from the original program; on the first run they start as a copy of the original's, and the notes file is copied rather than shared
 
 This version is licensed under the GPL-3.0, like the original. The original copyright notices are kept, and the original README follows.
 

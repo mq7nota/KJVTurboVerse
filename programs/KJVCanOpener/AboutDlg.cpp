@@ -93,8 +93,8 @@ CAboutDlg::CAboutDlg(QWidget *parent) :
 
 	QGraphicsScene *scene = new QGraphicsScene(this);
 
-	m_pBethelChurch = scene->addPixmap(QPixmap(":/res/church02-e.jpg") /* .scaledToWidth(665) */ );
-	m_pAppTitle = scene->addText(tr("King James Pure Bible Search - Version: ", "AboutBox") + qApp->applicationVersion(), QFont("Times New Roman", 21));
+	m_pBethelChurch = scene->addPixmap(QPixmap(":/res/turboverse_about.png") /* .scaledToWidth(665) */ );
+	m_pAppTitle = scene->addText(tr("KJV Turbo Verse - Version: ", "AboutBox") + qApp->applicationVersion(), QFont("Times New Roman", 21));
 	m_pAppTitle->setTextInteractionFlags(Qt::TextBrowserInteraction);
 #if defined(EMSCRIPTEN)
 	m_pExtraVersionInfo = scene->addText(tr("Lite Version", "AboutBox"), QFont("Times New Roman", 10));
@@ -120,10 +120,10 @@ CAboutDlg::CAboutDlg(QWidget *parent) :
 		m_pAppBuildDateTime->setTextInteractionFlags(Qt::TextBrowserInteraction);
 	}
 	m_pQtVersion = scene->addText(tr("Based on Qt Version %1", "AboutBox").arg(QT_VERSION_STR), QFont("Times New Roman", 10));
-	m_pBroughtToYouBy = scene->addText(tr("Brought to you by the fervent prayers of Bethel Church; Festus, MO", "AboutBox"), QFont("Script MT Bold", 12));
+	m_pBroughtToYouBy = scene->addText(tr("An unofficial fork of King James Pure Bible Search, written by Donna Whisnant for Bethel Church; Festus, MO", "AboutBox"), QFont("Times New Roman", 10));
 	m_pBroughtToYouBy->setTextInteractionFlags(Qt::TextBrowserInteraction);
 	m_pBethelURL = scene->addText("");
-	m_pBethelURL->setHtml(QString("<html><head><meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\"><style type=\"text/css\"><!-- A { text-decoration:none } %s --></style></head><body style=\" font-family:'Times New Roman'; font-size:12pt; font-weight:400; font-style:normal;\"><a href=\"") + QString(KJVCanOpener_HOMEPAGE_URL) + QString("\">") + htmlEscape(tr("Click Here to Visit Bethel Church", "AboutBox")) + QString("</a></body></html>"));
+	m_pBethelURL->setHtml(QString("<html><head><meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\"><style type=\"text/css\"><!-- A { text-decoration:none } %s --></style></head><body style=\" font-family:'Times New Roman'; font-size:12pt; font-weight:400; font-style:normal;\"><a href=\"") + QString(KJVCanOpener_HOMEPAGE_URL) + QString("\">") + htmlEscape(tr("Visit KJV Turbo Verse on GitHub", "AboutBox")) + QString("</a></body></html>"));
 	m_pBethelURL->setOpenExternalLinks(true);
 	m_pBethelURL->setTextInteractionFlags(Qt::TextBrowserInteraction);
 	// --------
@@ -200,8 +200,11 @@ void CAboutDlg::en_licenseDisplay()
 			"if not, write to the Free Software Foundation, Inc., 675 Mass Ave, Cambridge, MA 02139, USA.\n\n"
 			"Copyright (C) 2012-2025 Donna Whisnant, a.k.a. Dewtronics.\n"
 			"Contact: http://www.dewtronics.com/\n"
-			"Written and Developed for Bethel Church, Festus, MO.", "AboutBox");
-	const QString strTitle = tr("About King James Pure Bible Search License", "AboutBox");
+			"Written and Developed for Bethel Church, Festus, MO.\n\n"
+			"KJV Turbo Verse is an unofficial, modified version of King James Pure Bible Search.  It has been "
+			"changed since December 2026 and is not affiliated with or endorsed by the original author.\n"
+			"Source code: https://github.com/mq7nota/KJVTurboVerse", "AboutBox");
+	const QString strTitle = tr("About KJV Turbo Verse License", "AboutBox");
 
 	displayInformation(this, strTitle, strLicenseInfo);
 }

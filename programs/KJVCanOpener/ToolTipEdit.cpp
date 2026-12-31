@@ -142,10 +142,10 @@ CTipEdit::CTipEdit(TIP_EDIT_TYPE_ENUM nTipType, CKJVCanOpener *pCanOpener, QWidg
 			setWindowFlags(windowFlags() | Qt::MSWindowsFixedSizeDialogHint);
 			break;
 		case TETE_DETAILS:
-			setWindowTitle(tr("Details : King James Pure Bible Search", "MainMenu"));
+			setWindowTitle(tr("Details : KJV Turbo Verse", "MainMenu"));
 			break;
 		case TETE_GEMATRIA:
-			setWindowTitle(tr("Gematria : King James Pure Bible Search", "MainMenu"));
+			setWindowTitle(tr("Gematria : KJV Turbo Verse", "MainMenu"));
 			break;
 		default:
 			Q_ASSERT(false);

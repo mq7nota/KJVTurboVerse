@@ -25,7 +25,7 @@
  <class>CNoteEditDlg</class>
  <widget class="QDialog" name="CNoteEditDlg">
   <property name="windowTitle">
-   <string>King James Pure Bible Search User Note Editor</string>
+   <string>KJV Turbo Verse User Note Editor</string>
   </property>
   <layout class="QGridLayout" name="gridLayoutMain">
    <property name="spacing">

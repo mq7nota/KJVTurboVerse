@@ -82,7 +82,7 @@ namespace {
 
 	const QString g_constrGitVersion = GIT_VERSION_STR;
 
-	const QString g_constrInitialization = QObject::tr("King James Pure Bible Search Initialization", "Errors");
+	const QString g_constrInitialization = QObject::tr("KJV Turbo Verse Initialization", "Errors");
 
 	//////////////////////////////////////////////////////////////////////
 
@@ -491,7 +491,7 @@ int main(int argc, char *argv[])
 			delete pApp;
 			return 0;
 		} else {
-			displayWarning(pSplash, g_constrInitialization, QObject::tr("There appears to be another copy of King James Pure Bible Search running, but it is not responding. "
+			displayWarning(pSplash, g_constrInitialization, QObject::tr("There appears to be another copy of KJV Turbo Verse running, but it is not responding. "
 																		 "Please check the running copy to see if it's functioning and revive it and/or reboot.", "Errors"));
 			delete pApp;
 			return -1;
@@ -502,7 +502,7 @@ int main(int argc, char *argv[])
 
 #ifndef USE_GEMATRIA
 	if (TBibleDatabaseList::useGematria()) {
-		displayWarning(pSplash, g_constrInitialization, QObject::tr("Gematria support is not compiled into this version of King James Pure Bible Search!\n\nContinuing without gematria enabled.", "Errors"));
+		displayWarning(pSplash, g_constrInitialization, QObject::tr("Gematria support is not compiled into this version of KJV Turbo Verse!\n\nContinuing without gematria enabled.", "Errors"));
 		TBibleDatabaseList::setUseGematria(false);
 	}
 #endif

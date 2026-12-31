@@ -125,7 +125,7 @@ QPointer<QtSpeech> CMyApplication::m_pSpeech = nullptr;
 QPointer<CWebChannelServer> CMyApplication::m_pWebChannelServer = nullptr;
 #endif
 
-const QString g_constrApplicationID = "KingJamesPureBibleSearch";
+const QString g_constrApplicationID = "KJVTurboVerse";
 
 // ============================================================================
 
@@ -201,7 +201,7 @@ const char *g_constrPureBibleSearchURL = "http://www.PureBibleSearch.com/";
 	const int g_connInterAppSplashTimeMS = 2000;	// Splash Time for Inter-Application communications
 #endif
 
-	const QString g_constrInitialization = QObject::tr("King James Pure Bible Search Initialization", "Errors");
+	const QString g_constrInitialization = QObject::tr("KJV Turbo Verse Initialization", "Errors");
 
 	//////////////////////////////////////////////////////////////////////
 
@@ -485,7 +485,7 @@ void CMyDaemon::handleSigUsr1()
 	if (!m_pMyApplication.isNull()) {
 		pParent = m_pMyApplication->activeCanOpener();
 	}
-	displayWarning(pParent, tr("King James Pure Bible Search", "Errors"), tr("Warning: Your VNC King James Pure Bible Search Session expires in 5 minutes.", "Errors"));
+	displayWarning(pParent, tr("KJV Turbo Verse", "Errors"), tr("Warning: Your VNC KJV Turbo Verse Session expires in 5 minutes.", "Errors"));
 #endif
 
 	m_psnUsr1->setEnabled(true);
@@ -694,7 +694,7 @@ CMyApplication::~CMyApplication()
 QWidget *CMyApplication::showSplash()
 {
 #ifdef SHOW_SPLASH_SCREEN
-	QPixmap pixSplash(":/res/KJPBS_SplashScreen800x500.png");
+	QPixmap pixSplash(":/res/turboverse_splash.png");
 	m_pSplash = new QSplashScreen(pixSplash);
 	if (m_pSplash) {
 		m_pSplash->show();
@@ -745,7 +745,7 @@ void CMyApplication::setSplashMessage(const QString &strMessage)
 		if (!strSpecialVersion.isEmpty()) strSpecialVersion = "<br>\n" + strOffsetSpace + strSpecialVersion;
 		QString strStatus;
 		if (!strMessage.isEmpty()) strStatus += "<br>\n" + strOffsetSpace + strMessage;
-		m_pSplash->showMessage(QString("<html><body><table height=375 width=500><tr><td>&nbsp;</td></tr></table><div align=\"center\"><font size=+1 color=#FFFFFF><b>") +
+		m_pSplash->showMessage(QString("<html><body><table height=375 width=500><tr><td>&nbsp;</td></tr></table><div align=\"center\"><font size=+1 color=#000000><b>") +
 										strOffsetSpace + tr("Please Wait...", "Errors") +
 										strSpecialVersion +
 										strStatus +
@@ -1636,7 +1636,7 @@ int CMyApplication::execute(bool bBuildDB, int nVersion)
 	} else {
 		// If user specified a TTS Server on the command-line and this build doesn't support server mode, warn him:
 		if (!m_strTTSServerURL.isEmpty()) {
-			displayWarning(m_pSplash, g_constrInitialization, tr("Text-To-Speech Server was specified, but this build of King James Pure Bible Search doesn't support external servers", "Errors"));
+			displayWarning(m_pSplash, g_constrInitialization, tr("Text-To-Speech Server was specified, but this build of KJV Turbo Verse doesn't support external servers", "Errors"));
 		}
 	}
 
@@ -1652,7 +1652,7 @@ int CMyApplication::execute(bool bBuildDB, int nVersion)
 #else
 	// If user specified a TTS Server on the command-line and this build doesn't support TTS, warn him:
 	if (!m_strTTSServerURL.isEmpty()) {
-		displayWarning(m_pSplash, g_constrInitialization, tr("Text-To-Speech Server was specified, but this build of King James Pure Bible Search doesn't support Text-To-Speech", "Errors"));
+		displayWarning(m_pSplash, g_constrInitialization, tr("Text-To-Speech Server was specified, but this build of KJV Turbo Verse doesn't support Text-To-Speech", "Errors"));
 	}
 #endif
 
@@ -1928,7 +1928,7 @@ int CMyApplication::execute(bool bBuildDB, int nVersion)
 #else
 	// If user specified a WebChannel Host Port on the command-line and this build doesn't support WebChannel, warn him:
 	if (!m_strWebChannelHostPort.isEmpty()) {
-		displayWarning(m_pSplash, g_constrInitialization, tr("WebChannel Host Port was specified, but this build of King James Pure Bible Search doesn't support WebChannel", "Errors"));
+		displayWarning(m_pSplash, g_constrInitialization, tr("WebChannel Host Port was specified, but this build of KJV Turbo Verse doesn't support WebChannel", "Errors"));
 	}
 #endif
 
@@ -2000,9 +2000,9 @@ void CMyApplication::showHelpManual()
 #else
 	QFileInfo fiHelpDoc(initialAppDirPath(), g_constrHelpDocFilename);
 	if ((!fiHelpDoc.exists()) || (!QDesktopServices::openUrl(QUrl::fromLocalFile(fiHelpDoc.absoluteFilePath())))) {
-		displayWarning(activeWindow(), applicationName(), tr("Unable to open the King James Pure Bible Search Users Manual.\n"
+		displayWarning(activeWindow(), applicationName(), tr("Unable to open the KJV Turbo Verse Users Manual.\n"
 											   "Verify that you have a PDF Viewer, such as Adobe Acrobat, installed.\n"
-											   "And check installation of King James Pure Bible Search User Manual at:\n\n"
+											   "And check installation of KJV Turbo Verse User Manual at:\n\n"
 											   "%1", "Errors").arg(QDir::toNativeSeparators(fiHelpDoc.absoluteFilePath())));
 	}
 #endif

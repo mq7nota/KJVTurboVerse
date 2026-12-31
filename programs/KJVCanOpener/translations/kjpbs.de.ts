@@ -834,8 +834,8 @@
     <name>CAboutDlg</name>
     <message>
         <location filename="../AboutDlg.ui" line="36"/>
-        <source>About King James Pure Bible Search</source>
-        <translation>Über King James Pure Bible Search</translation>
+        <source>About KJV Turbo Verse</source>
+        <translation>Über KJV Turbo Verse</translation>
     </message>
     <message>
         <location filename="../AboutDlg.cpp" line="71"/>
@@ -845,9 +845,9 @@
     </message>
     <message>
         <location filename="../AboutDlg.cpp" line="79"/>
-        <source>King James Pure Bible Search - Version: </source>
+        <source>KJV Turbo Verse - Version: </source>
         <comment>AboutBox</comment>
-        <translation>King James Pure Bible Search - Version: </translation>
+        <translation>KJV Turbo Verse - Version: </translation>
     </message>
     <message>
         <location filename="../AboutDlg.cpp" line="82"/>
@@ -904,9 +904,9 @@ Geschrieben und entwicklet für die Bethel Church, Festus, MO.</translation>
     </message>
     <message>
         <location filename="../AboutDlg.cpp" line="187"/>
-        <source>About King James Pure Bible Search License</source>
+        <source>About KJV Turbo Verse License</source>
         <comment>AboutBox</comment>
-        <translation>Über die King James Pure Bible Search Lizenz</translation>
+        <translation>Über die KJV Turbo Verse Lizenz</translation>
     </message>
 </context>
 <context>
@@ -1051,8 +1051,8 @@ Geschrieben und entwicklet für die Bethel Church, Festus, MO.</translation>
     <name>CKJVCanOpener</name>
     <message>
         <location filename="../KJVCanOpener.ui" line="36"/>
-        <source>King James Pure Bible Search</source>
-        <translation>King James Pure Bible Search</translation>
+        <source>KJV Turbo Verse</source>
+        <translation>KJV Turbo Verse</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.ui" line="53"/>
@@ -1220,9 +1220,9 @@ Geschrieben und entwicklet für die Bethel Church, Festus, MO.</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="521"/>
-        <source>Exit the King James Pure Bible Search Application</source>
+        <source>Exit the KJV Turbo Verse Application</source>
         <comment>MainMenu</comment>
-        <translation>Schließe die King James Pure Bible Search Anwendung</translation>
+        <translation>Schließe die KJV Turbo Verse Anwendung</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="522"/>
@@ -1633,15 +1633,15 @@ Geschrieben und entwicklet für die Bethel Church, Festus, MO.</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="799"/>
-        <source>Configure the King James Pure Bible Search Application</source>
+        <source>Configure the KJV Turbo Verse Application</source>
         <comment>MainMenu</comment>
-        <translation>Konfiguriere die King James Pure Bible Search Anwendung</translation>
+        <translation>Konfiguriere die KJV Turbo Verse Anwendung</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="800"/>
-        <source>Configure King James Pure Bible Search</source>
+        <source>Configure KJV Turbo Verse</source>
         <comment>MainMenu</comment>
-        <translation>Konfiguriere die King James Pure Bible Search</translation>
+        <translation>Konfiguriere die KJV Turbo Verse</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="851"/>
@@ -1657,9 +1657,9 @@ Geschrieben und entwicklet für die Bethel Church, Festus, MO.</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="854"/>
-        <source>Create a New King James Pure Bible Search Window</source>
+        <source>Create a New KJV Turbo Verse Window</source>
         <comment>MainMenu</comment>
-        <translation>Erzeuge ein neues King James Pure Bible Search Fenster </translation>
+        <translation>Erzeuge ein neues KJV Turbo Verse Fenster </translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="855"/>
@@ -1675,9 +1675,9 @@ Geschrieben und entwicklet für die Bethel Church, Festus, MO.</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="871"/>
-        <source>Close this King James Pure Bible Search Window</source>
+        <source>Close this KJV Turbo Verse Window</source>
         <comment>MainMenu</comment>
-        <translation>Schließe dieses King James Pure Bible Search Fenster</translation>
+        <translation>Schließe dieses KJV Turbo Verse Fenster</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="872"/>
@@ -1742,15 +1742,15 @@ Geschrieben und entwicklet für die Bethel Church, Festus, MO.</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="903"/>
-        <source>About the King James Pure Bible Search</source>
+        <source>About the KJV Turbo Verse</source>
         <comment>MainMenu</comment>
-        <translation>Über King James Pure Bible Search</translation>
+        <translation>Über KJV Turbo Verse</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="904"/>
-        <source>About the King James Pure Bible Search...</source>
+        <source>About the KJV Turbo Verse...</source>
         <comment>MainMenu</comment>
-        <translation>Über King James Pure Bible Search...</translation>
+        <translation>Über KJV Turbo Verse...</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="1012"/>
@@ -1786,21 +1786,21 @@ Geschrieben und entwicklet für die Bethel Church, Festus, MO.</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="1386"/>
-        <source>Warning: The King James Notes File being loaded was last saved on an older version of King James Pure Bible Search.  It will automatically be updated to this version of King James Pure Bible Search.  However, if you wish to keep a copy of your Notes File in the old format, you must manually save a copy of your file now BEFORE you continue!
+        <source>Warning: The King James Notes File being loaded was last saved on an older version of KJV Turbo Verse.  It will automatically be updated to this version of KJV Turbo Verse.  However, if you wish to keep a copy of your Notes File in the old format, you must manually save a copy of your file now BEFORE you continue!
 
 Filename: &quot;%1&quot;</source>
         <comment>Errors</comment>
-        <translation>Warnung: Die soeben gewählte King James Notizdatei wurde auf einer älteren Version der King James Pure Bible Search erzeugt. Sie wird automatisch auf die aktuelle Version der King James Pure Bible Search aktualisiert. Wenn sie trotzdem eine Kopie der Notizdatei in der alten Version behalten wollen, müssen sie diese manuell kopieren BEVOR sie nun fortsetzen!
+        <translation>Warnung: Die soeben gewählte King James Notizdatei wurde auf einer älteren Version der KJV Turbo Verse erzeugt. Sie wird automatisch auf die aktuelle Version der KJV Turbo Verse aktualisiert. Wenn sie trotzdem eine Kopie der Notizdatei in der alten Version behalten wollen, müssen sie diese manuell kopieren BEVOR sie nun fortsetzen!
 
 Dateiname: &quot;%1&quot;</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="1392"/>
-        <source>Warning: The King James Notes File being loaded was created on a newer version of King James Pure Bible Search.  It may contain data or settings for things not supported on this version of King James Pure Bible Search.  If so, those new things will be LOST the next time your Notes Files is saved.  If you wish to keep a copy of your original Notes File and not risk losing any data from it, you must manually save a copy of your file now BEFORE you continue!
+        <source>Warning: The King James Notes File being loaded was created on a newer version of KJV Turbo Verse.  It may contain data or settings for things not supported on this version of KJV Turbo Verse.  If so, those new things will be LOST the next time your Notes Files is saved.  If you wish to keep a copy of your original Notes File and not risk losing any data from it, you must manually save a copy of your file now BEFORE you continue!
 
 Filename: &quot;%1&quot;</source>
         <comment>Errors</comment>
-        <translation>Warnung: Die soeben gewählte King James Notizdatei wurde auf einer neueren Version der King James Pure Bible Search erzeugt. Sie kann Daten und Einstellungen enthaölten die in dieser Version der King James Pure Bible Search nicht unterstützt werden. Ist dies der Fall gehen diese Dinge bei der nächsten Speicherung der Notizdatei VERLOREN. Wenn sie eine Kopie der Notizdatei in der neueren Version behalten wollen um nicht zu riskieren etwas zu verlieren, müssen sie diese manuell kopieren BEVOR sie nun fortsetzen!
+        <translation>Warnung: Die soeben gewählte King James Notizdatei wurde auf einer neueren Version der KJV Turbo Verse erzeugt. Sie kann Daten und Einstellungen enthaölten die in dieser Version der KJV Turbo Verse nicht unterstützt werden. Ist dies der Fall gehen diese Dinge bei der nächsten Speicherung der Notizdatei VERLOREN. Wenn sie eine Kopie der Notizdatei in der neueren Version behalten wollen um nicht zu riskieren etwas zu verlieren, müssen sie diese manuell kopieren BEVOR sie nun fortsetzen!
 
 Dateiname: &quot;%1&quot;</translation>
     </message>
@@ -1824,7 +1824,7 @@ Warning, if you save this file overtop of your original file, you will lose all 
 
 Click &apos;Yes&apos; to enter a filename and save your new changes, or
 Click &apos;No&apos; to lose your changes and exit, or
-Click &apos;Cancel&apos; to return to King James Pure Bible Search...</source>
+Click &apos;Cancel&apos; to return to KJV Turbo Verse...</source>
         <comment>Errors</comment>
         <translation>Der Versuch ihre King James Notizdate zu laden schlug fehl!
 Wollen sie die Änderungen die sie vorgenommen haben speichern?
@@ -1833,7 +1833,7 @@ Es wird empfohlen die Änderungen in eine neue Datei zu speichern!.
 
 Wählen sie &apos;Ja&apos; um einen Dateinamen auszuwählen und ihre Änderungen zu speichern, oder
 wählen sie &apos;Nein&apos; und verlieren damit ihre Änderungen und steigen aus, oder
-wählen sie &apos;Abbrechen&apos; um zur King James Pure Bible Search zurückzukehren...</translation>
+wählen sie &apos;Abbrechen&apos; um zur KJV Turbo Verse zurückzukehren...</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="1747"/>
@@ -1853,13 +1853,13 @@ wählen sie &apos;Abbrechen&apos; um zur King James Pure Bible Search zurückzuk
 
 Click &apos;Yes&apos; to try again, or
 Click &apos;No&apos; to lose your changes and exit, or
-Click &apos;Cancel&apos; to return to King James Pure Bible Search...</source>
+Click &apos;Cancel&apos; to return to KJV Turbo Verse...</source>
         <comment>Errors</comment>
         <translation>Es war nicht möglich die King James Notizdatei zu speichern!
 
 Wählen sie &apos;Ja&apos; um es erneut zu versuchen, oder
 wählen sie &apos;Nein&apos; um die Änderungen zu verwerfen und auszusteigen, oder
-wählen sie &apos;Abbrechen&apos; um zur King James Pure Bible Search zurückzukehren...</translation>
+wählen sie &apos;Abbrechen&apos; um zur KJV Turbo Verse zurückzukehren...</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="1876"/>
@@ -1915,19 +1915,19 @@ wählen sie &apos;Abbrechen&apos; um zur King James Pure Bible Search zurückzuk
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="1960"/>
-        <source>Warning: The file you are opening was saved on an older version of King James Pure Bible Search.  Some manual editing may be necessary to configure any new search options added since that older version.
+        <source>Warning: The file you are opening was saved on an older version of KJV Turbo Verse.  Some manual editing may be necessary to configure any new search options added since that older version.
 
 To avoid this message when opening this file in the future, then resave your search phrases over top of this file, replacing this old version.</source>
         <comment>Errors</comment>
-        <translation>Warnung: Die Datei die sie öffenen wollen wurde auf einer früheren Version der King James Pure Bible Search gespeichert.  Es können einige manuelle Eingriffe in die Datei nötig sein um neu hinzugekommene Suchoptionen zu konfigurieren.
+        <translation>Warnung: Die Datei die sie öffenen wollen wurde auf einer früheren Version der KJV Turbo Verse gespeichert.  Es können einige manuelle Eingriffe in die Datei nötig sein um neu hinzugekommene Suchoptionen zu konfigurieren.
 
 Um diese Nachricht in Zukunft zu vermeiden speichern sie die Suchphrasen erneut über diese Datei um dadurch die alte Version zu ersetzen.</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="1967"/>
-        <source>Warning: The file you are opening was created on a newer version of King James Pure Bible Search.  It may contain settings for options not available on this version of King James Pure Bible Search.  If so, those options will be ignored.</source>
+        <source>Warning: The file you are opening was created on a newer version of KJV Turbo Verse.  It may contain settings for options not available on this version of KJV Turbo Verse.  If so, those options will be ignored.</source>
         <comment>Errors</comment>
-        <translation>Warnung: Die Datei die sie öffenen wollen wurde auf einer neueren Version der King James Pure Bible Search erstellt. Es können sich darin Einstellungen befinden, die in dieser Version der King James Pure Bible Search nicht verfügbar sind. Ist dies der Fall so werden diese ignoriert.</translation>
+        <translation>Warnung: Die Datei die sie öffenen wollen wurde auf einer neueren Version der KJV Turbo Verse erstellt. Es können sich darin Einstellungen befinden, die in dieser Version der KJV Turbo Verse nicht verfügbar sind. Ist dies der Fall so werden diese ignoriert.</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="1975"/>
@@ -1960,15 +1960,15 @@ Wollen sie diesem Link folgen?</translation>
     </message>
     <message>
         <location filename="../KJVCanOpener.cpp" line="2751"/>
-        <source>Unable to open the King James Pure Bible Search Users Manual.
+        <source>Unable to open the KJV Turbo Verse Users Manual.
 Verify that you have a PDF Viewer, such as Adobe Acrobat, installed.
-And check installation of King James Pure Bible Search User Manual at:
+And check installation of KJV Turbo Verse User Manual at:
 
 %1</source>
         <comment>Errors</comment>
-        <translation>Das King James Pure Bible Search Users Manual lässt sich nicht öffnen.
+        <translation>Das KJV Turbo Verse Users Manual lässt sich nicht öffnen.
 Überprüfen sie, ob sie einen PDF-Viewer wie Adobe Acrobat installiert haben.
-Überprüfen sie auch die Installation des King James Pure Bible Search User Manual unter:
+Überprüfen sie auch die Installation des KJV Turbo Verse User Manual unter:
 
 %1</translation>
     </message>
@@ -2084,8 +2084,8 @@ Wollen Sie die Applikation neu starten?</translation>
     <name>CCrossRefEditDlg</name>
     <message>
         <location filename="../CrossRefEditDlg.ui" line="36"/>
-        <source>King James Pure Bible Search Cross Reference Editor</source>
-        <translation>King James Pure Bible Search Querverweis-Editor</translation>
+        <source>KJV Turbo Verse Cross Reference Editor</source>
+        <translation>KJV Turbo Verse Querverweis-Editor</translation>
     </message>
     <message>
         <location filename="../CrossRefEditDlg.ui" line="52"/>
@@ -2244,8 +2244,8 @@ Wollen Sie die Applikation neu starten?</translation>
     <name>CNoteEditDlg</name>
     <message>
         <location filename="../NoteEditDlg.ui" line="28"/>
-        <source>King James Pure Bible Search User Note Editor</source>
-        <translation>King James Pure Bible Search Benutzernotizen-Editor</translation>
+        <source>KJV Turbo Verse User Note Editor</source>
+        <translation>KJV Turbo Verse Benutzernotizen-Editor</translation>
     </message>
     <message>
         <location filename="../NoteEditDlg.ui" line="151"/>
@@ -3509,7 +3509,7 @@ Warning, if you save this file overtop of your original file, you will lose all 
 
 Click &apos;Yes&apos; to enter a filename and save your new changes, or
 Click &apos;No&apos; to lose your changes and continue on to Select a Notes File to Load (recommended if you haven&apos;t really done any editing), or
-Click &apos;Cancel&apos; to return to King James Pure Bible Search...</source>
+Click &apos;Cancel&apos; to return to KJV Turbo Verse...</source>
         <comment>Errors</comment>
         <translation>Der Versuch die King James Notitzdatei zu laden schlug fehl.
 Wollen Sie die Änderungen die sie durchgeführt haben speichern?
@@ -3545,7 +3545,7 @@ klicken Sie &quot;Abbrechen&quot; um zur King James Bible Search zurückzukehren
 
 Click &apos;Yes&apos; to try again, or
 Click &apos;No&apos; to lose your changes and continue on to Select a Notes File to Load, or
-Click &apos;Cancel&apos; to return to King James Pure Bible Search...</source>
+Click &apos;Cancel&apos; to return to KJV Turbo Verse...</source>
         <comment>Errors</comment>
         <translation>Speichern der King James Notizdatei war nicht möglich!
 
@@ -3574,21 +3574,21 @@ klicken Sie &quot;Abbrechen&quot; um zur King James Bible Search zurückzukehren
     </message>
     <message>
         <location filename="../Configuration.cpp" line="1641"/>
-        <source>Warning: The King James Notes File being loaded was last saved on an older version of King James Pure Bible Search.  It will automatically be updated to this version of King James Pure Bible Search.  However, if you wish to keep a copy of your Notes File in the old format, you must manually save a copy of your file now BEFORE you continue!
+        <source>Warning: The King James Notes File being loaded was last saved on an older version of KJV Turbo Verse.  It will automatically be updated to this version of KJV Turbo Verse.  However, if you wish to keep a copy of your Notes File in the old format, you must manually save a copy of your file now BEFORE you continue!
 
 Filename: &quot;%1&quot;</source>
         <comment>Errors</comment>
-        <translation>Warnung: Die soeben gewählte King James Notizdatei wurde mit einer älteren Version der King James Pure Bible Search erzeugt. Sie wird automatisch auf die aktuelle Version der King James Pure Bible Search aktualisiert. Wenn sie trotzdem eine Kopie der Notizdatei in der alten Version behalten wollen, müssen sie diese manuell kopieren BEVOR sie nun fortsetzen!
+        <translation>Warnung: Die soeben gewählte King James Notizdatei wurde mit einer älteren Version der KJV Turbo Verse erzeugt. Sie wird automatisch auf die aktuelle Version der KJV Turbo Verse aktualisiert. Wenn sie trotzdem eine Kopie der Notizdatei in der alten Version behalten wollen, müssen sie diese manuell kopieren BEVOR sie nun fortsetzen!
 
 Dateiname: &quot;%1&quot;</translation>
     </message>
     <message>
         <location filename="../Configuration.cpp" line="1646"/>
-        <source>Warning: The King James Notes File being loaded was created on a newer version of King James Pure Bible Search.  It may contain data or settings for things not supported on this version of King James Pure Bible Search.  If so, those new things will be LOST the next time your Notes Files is saved.  If you wish to keep a copy of your original Notes File and not risk losing any data from it, you must manually save a copy of your file now BEFORE you continue!
+        <source>Warning: The King James Notes File being loaded was created on a newer version of KJV Turbo Verse.  It may contain data or settings for things not supported on this version of KJV Turbo Verse.  If so, those new things will be LOST the next time your Notes Files is saved.  If you wish to keep a copy of your original Notes File and not risk losing any data from it, you must manually save a copy of your file now BEFORE you continue!
 
 Filename: &quot;%1&quot;</source>
         <comment>Errors</comment>
-        <translation>Warnung: Die soeben gewählte King James Notizdatei wurde auf einer neueren Version der King James Pure Bible Search erzeugt. Sie kann Daten und Einstellungen enthalten die in dieser Version der King James Pure Bible Search nicht unterstützt werden. Ist dies der Fall gehen diese Dinge bei der nächsten Speicherung der Notizdatei VERLOREN. Wenn sie eine Kopie der Notizdatei in der neueren Version behalten wollen um nicht zu riskieren etwas zu verlieren, müssen sie diese manuell kopieren BEVOR sie nun fortsetzen!
+        <translation>Warnung: Die soeben gewählte King James Notizdatei wurde auf einer neueren Version der KJV Turbo Verse erzeugt. Sie kann Daten und Einstellungen enthalten die in dieser Version der KJV Turbo Verse nicht unterstützt werden. Ist dies der Fall gehen diese Dinge bei der nächsten Speicherung der Notizdatei VERLOREN. Wenn sie eine Kopie der Notizdatei in der neueren Version behalten wollen um nicht zu riskieren etwas zu verlieren, müssen sie diese manuell kopieren BEVOR sie nun fortsetzen!
 
 Dateiname: &quot;%1&quot;</translation>
     </message>
@@ -3598,7 +3598,7 @@ Dateiname: &quot;%1&quot;</translation>
 
 Click &apos;Yes&apos; to try again, or
 Click &apos;No&apos; to lose your changes and continue on to Select a Notes File to Load, or
-Click &apos;Cancel&apos; to return to King James Pure Bible Search...</source>
+Click &apos;Cancel&apos; to return to KJV Turbo Verse...</source>
         <comment>Errors</comment>
         <translation>Speichern der King James Notizdatei war nicht möglich!
 
@@ -3640,13 +3640,13 @@ Expected &quot;%1&quot;.</source>
     </message>
     <message>
         <location filename="../myApplication.cpp" line="1478"/>
-        <source>Text-To-Speech Server was specified, but this build of King James Pure Bible Search doesn&apos;t support external servers</source>
+        <source>Text-To-Speech Server was specified, but this build of KJV Turbo Verse doesn&apos;t support external servers</source>
         <comment>Errors</comment>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location filename="../myApplication.cpp" line="1494"/>
-        <source>Text-To-Speech Server was specified, but this build of King James Pure Bible Search doesn&apos;t support Text-To-Speech</source>
+        <source>Text-To-Speech Server was specified, but this build of KJV Turbo Verse doesn&apos;t support Text-To-Speech</source>
         <comment>Errors</comment>
         <translation type="unfinished"></translation>
     </message>
@@ -3717,7 +3717,7 @@ Check Installation!</source>
     </message>
     <message>
         <location filename="../myApplication.cpp" line="1746"/>
-        <source>WebChannel Host Port was specified, but this build of King James Pure Bible Search doesn&apos;t support WebChannel</source>
+        <source>WebChannel Host Port was specified, but this build of KJV Turbo Verse doesn&apos;t support WebChannel</source>
         <comment>Errors</comment>
         <translation type="unfinished"></translation>
     </message>
@@ -3726,15 +3726,15 @@ Check Installation!</source>
     <name>CMyDaemon</name>
     <message>
         <location filename="../myApplication.cpp" line="563"/>
-        <source>King James Pure Bible Search</source>
+        <source>KJV Turbo Verse</source>
         <comment>Errors</comment>
-        <translation>King James Pure Bible Search</translation>
+        <translation>KJV Turbo Verse</translation>
     </message>
     <message>
         <location filename="../myApplication.cpp" line="563"/>
-        <source>Warning: Your VNC King James Pure Bible Search Session expires in 5 minutes.</source>
+        <source>Warning: Your VNC KJV Turbo Verse Session expires in 5 minutes.</source>
         <comment>Errors</comment>
-        <translation>Warnung: Ihre VNC King James Pure Bible Search Session verfällt in 5 Minuten.</translation>
+        <translation>Warnung: Ihre VNC KJV Turbo Verse Session verfällt in 5 Minuten.</translation>
     </message>
 </context>
 <context>
@@ -4378,9 +4378,9 @@ man sie gewöhnlich in den Psalmen.</translation>
     <name>CTipEdit</name>
     <message>
         <location filename="../ToolTipEdit.cpp" line="124"/>
-        <source>Details : King James Pure Bible Search</source>
+        <source>Details : KJV Turbo Verse</source>
         <comment>MainMenu</comment>
-        <translation>Details : King James Pure Bible Search</translation>
+        <translation>Details : KJV Turbo Verse</translation>
     </message>
 </context>
 <context>
@@ -5680,9 +5680,9 @@ Normal-&gt;Relative-&gt;Normal:
     <message>
         <location filename="../main.cpp" line="70"/>
         <location filename="../myApplication.cpp" line="155"/>
-        <source>King James Pure Bible Search Initialization</source>
+        <source>KJV Turbo Verse Initialization</source>
         <comment>Errors</comment>
-        <translation>King James Pure Bible Search Initialisierung</translation>
+        <translation>KJV Turbo Verse Initialisierung</translation>
     </message>
     <message>
         <location filename="../main.cpp" line="205"/>
@@ -5776,9 +5776,9 @@ Normal-&gt;Relative-&gt;Normal:
     </message>
     <message>
         <location filename="../main.cpp" line="404"/>
-        <source>There appears to be another copy of King James Pure Bible Search running, but it is not responding. Please check the running copy to see if it&apos;s functioning and revive it and/or reboot.</source>
+        <source>There appears to be another copy of KJV Turbo Verse running, but it is not responding. Please check the running copy to see if it&apos;s functioning and revive it and/or reboot.</source>
         <comment>Errors</comment>
-        <translation>Es scheint eine weitere Kopie der King James Pure Bible Search zu laufen, die jedoch nicht reagiert. Bitte prüfen sie die Kopie um zu sehen ob sie funktioniert und reanimieren sie diese oder starten sie sie neu.</translation>
+        <translation>Es scheint eine weitere Kopie der KJV Turbo Verse zu laufen, die jedoch nicht reagiert. Bitte prüfen sie die Kopie um zu sehen ob sie funktioniert und reanimieren sie diese oder starten sie sie neu.</translation>
     </message>
     <message>
         <location filename="../ScriptureEdit.cpp" line="155"/>

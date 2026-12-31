@@ -34,15 +34,15 @@ else()
 endif()
 
 project(KJVCanOpener
-	DESCRIPTION "King James Pure Bible Search"
-	HOMEPAGE_URL "http://visitbethelchurch.com/"
+	DESCRIPTION "KJV Turbo Verse"
+	HOMEPAGE_URL "https://github.com/mq7nota/KJVTurboVerse"
 	LANGUAGES ${LANGUAGES}
 )
 if(PROJECT_IS_TOP_LEVEL)
 	message(FATAL_ERROR "Don't use this project directly.  Use the CMakeLists.txt in parent folder instead!")
 endif()
 
-set(KJVCanOpener_TARGET KingJamesPureBibleSearch)
+set(KJVCanOpener_TARGET KJVTurboVerse)
 
 set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
@@ -131,7 +131,7 @@ elseif(EMSCRIPTEN)
 elseif(VNC)
 	set(PROJECT_VERSION_SPECIALBUILD "(VNC Web-Version)")
 elseif(NOT "${CMAKE_PROJECT_VERSION_PRERELEASE}" STREQUAL "")
-	set(PROJECT_VERSION_SPECIALBUILD "Alpha Test Version")
+	set(PROJECT_VERSION_SPECIALBUILD "Unofficial Fork")
 endif()
 
 project_genver(HEADER_FILE
@@ -608,7 +608,7 @@ if(WIN32)
 	target_versioninfo(${KJVCanOpener_TARGET}
 		Comments="Don't make me have to open a can on you!\\n"
 		LegalCopyright=${KJVCanOpener_LEGAL_COPYRIGHT}
-		CompanyName=${KJVCanOpener_ORGNAME}
+		CompanyName="KJV Turbo Verse, unofficial fork"
 	)
 
 	target_compile_definitions(${KJVCanOpener_TARGET} PRIVATE

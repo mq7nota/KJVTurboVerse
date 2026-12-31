@@ -32,6 +32,10 @@
 #endif
 
 #include <QCoreApplication>
+#include <QSettings>
+#include <QFile>
+#include <QFileInfo>
+#include <QDir>
 #ifndef IS_CONSOLE_APP
 #include <QApplication>
 #endif
@@ -221,6 +225,34 @@ CPersistentSettings::TPersistentSettingData::TPersistentSettingData()
 
 // ============================================================================
 
+// importOriginalSettings : On the very first run, start from a copy of the settings
+//	of the original King James Pure Bible Search, if it has been used on this computer.
+//	The original's settings are only read.  And its notes file is copied, rather than
+//	shared, so that the two programs can never overwrite each other's notes.
+static void importOriginalSettings(QSettings &settings)
+{
+	settings.setFallbacksEnabled(false);
+	if (!settings.allKeys().isEmpty()) return;		// Not the first run
+
+	QSettings original(QCoreApplication::organizationName(), "KingJamesPureBibleSearch");
+	original.setFallbacksEnabled(false);
+	const QStringList lstKeys = original.allKeys();
+	for (const QString &strKey : lstKeys) settings.setValue(strKey, original.value(strKey));
+
+	const QString constrNotesKey("UserNotesDatabase/FilePathName");
+	const QString strNotes = original.value(constrNotesKey).toString();
+	if (!strNotes.isEmpty()) {
+		const QFileInfo fiNotes(strNotes);
+		const QString strCopy = fiNotes.absoluteDir().absoluteFilePath(fiNotes.completeBaseName() + "-turbo." + fiNotes.suffix());
+		if (QFileInfo::exists(strCopy) || QFile::copy(strNotes, strCopy)) {
+			settings.setValue(constrNotesKey, strCopy);
+		} else {
+			settings.remove(constrNotesKey);		// Couldn't copy, so start without notes rather than share the file
+		}
+	}
+	settings.sync();
+}
+
 CPersistentSettings::CPersistentSettings(QObject *parent)
 	:	QObject(parent),
 		m_pPersistentSettingData(&m_PersistentSettingData1),
@@ -268,6 +300,7 @@ QSettings *CPersistentSettings::settings()
 #if QT_VERSION < 0x060000
 		m_pSettings->setIniCodec("UTF-8");
 #endif
+		importOriginalSettings(*m_pSettings);
 	}
 	return m_pSettings;
 }

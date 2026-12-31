@@ -31,23 +31,23 @@ jobs:
         run: |
           call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
           cmake -S programs -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOPTION_TEXT_TO_SPEECH=OFF || exit /b 1
-          cmake --build build --target KingJamesPureBibleSearch || exit /b 1
+          cmake --build build --target KJVTurboVerse || exit /b 1
 
       - name: Gather the files the program needs
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $src = 'programs/KJVCanOpener'
-          $app = 'KJPBS/app'
+          $app = 'KJVTurboVerse/app'
           New-Item -ItemType Directory -Force "$app/db", "$app/fonts", "$app/translations", "$app/doc" | Out-Null
-          Copy-Item build/KJVCanOpener/KingJamesPureBibleSearch.exe $app
+          Copy-Item build/KJVCanOpener/KJVTurboVerse.exe $app
           Get-ChildItem build -Recurse -Filter *.dll | Copy-Item -Destination $app
           Copy-Item "$src/db/*.ccdb", "$src/db/dct-*.s3db" "$app/db"
           Copy-Item "$src/fonts/*.ttf" "$app/fonts"
           Copy-Item build/KJVCanOpener/translations/*.qm "$app/translations"
           Copy-Item "$src/doc/KingJamesPureBibleSearch.pdf" "$app/doc"
-          Copy-Item LICENSE.txt, "$src/gpl-3.0.txt" KJPBS
-          windeployqt --release --no-translations "$app/KingJamesPureBibleSearch.exe"
+          Copy-Item LICENSE.txt, "$src/gpl-3.0.txt" KJVTurboVerse
+          windeployqt --release --no-translations "$app/KJVTurboVerse.exe"
           if ($LASTEXITCODE -ne 0) { exit 1 }
           $crt = Get-ChildItem 'C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Redist/MSVC' -Recurse -Directory -Filter 'Microsoft.VC143.CRT' |
             Where-Object { $_.FullName -match '\\x64\\' -and $_.FullName -notmatch 'onecore|debug' } | Select-Object -First 1
@@ -56,6 +56,6 @@ jobs:
       - name: Offer the download
         uses: actions/upload-artifact@v4
         with:
-          name: KingJamesPureBibleSearch-Windows
-          path: KJPBS
+          name: KJVTurboVerse-Windows
+          path: KJVTurboVerse
           if-no-files-found: error

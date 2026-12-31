@@ -1751,7 +1751,7 @@ void CConfigUserNotesDatabase::en_clickedSetPrimaryUserNotesFilename()
 																	   "recommended that you save it to a new file.\n\n"
 																	   "Click 'Yes' to enter a filename and save your new changes, or\n"
 																	   "Click 'No' to lose your changes and continue on to Select a Notes File to Load (recommended if you haven't really done any editing), or\n"
-																	   "Click 'Cancel' to return to King James Pure Bible Search...", "Errors"),
+																	   "Click 'Cancel' to return to KJV Turbo Verse...", "Errors"),
 														(QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel), QMessageBox::Yes);
 			}
 			// If the user cancelled, return:
@@ -1783,7 +1783,7 @@ void CConfigUserNotesDatabase::en_clickedSetPrimaryUserNotesFilename()
 														tr("Unable to save the King James Notes File!\n\n"
 														   "Click 'Yes' to try again, or\n"
 														   "Click 'No' to lose your changes and continue on to Select a Notes File to Load, or\n"
-														   "Click 'Cancel' to return to King James Pure Bible Search...", "Errors"),
+														   "Click 'Cancel' to return to KJV Turbo Verse...", "Errors"),
 												   (QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel), QMessageBox::Yes);
 					// If the user cancelled, return back to the app:
 					if ((nResult != QMessageBox::Yes) && (nResult != QMessageBox::No)) {
@@ -1838,13 +1838,13 @@ void CConfigUserNotesDatabase::en_clickedSetPrimaryUserNotesFilename()
 		} else {
 			if (m_pUserNotesDatabase->version() < KJN_FILE_VERSION) {
 				displayWarning(this, tr("Loading King James Notes File", "Errors"), tr("Warning: The King James Notes File being loaded was last saved on "
-											"an older version of King James Pure Bible Search.  It will automatically be updated to this version of "
-											"King James Pure Bible Search.  However, if you wish to keep a copy of your Notes File in the old format, you must "
+											"an older version of KJV Turbo Verse.  It will automatically be updated to this version of "
+											"KJV Turbo Verse.  However, if you wish to keep a copy of your Notes File in the old format, you must "
 											"manually save a copy of your file now BEFORE you continue!\n\nFilename: \"%1\"", "Errors").arg(m_pUserNotesDatabase->filePathName()));
 			} else if (m_pUserNotesDatabase->version() > KJN_FILE_VERSION) {
 				displayWarning(this, tr("Loading King James Notes File", "Errors"), tr("Warning: The King James Notes File being loaded was created on "
-											"a newer version of King James Pure Bible Search.  It may contain data or settings for things not "
-											"supported on this version of King James Pure Bible Search.  If so, those new things will be LOST the "
+											"a newer version of KJV Turbo Verse.  It may contain data or settings for things not "
+											"supported on this version of KJV Turbo Verse.  If so, those new things will be LOST the "
 											"next time your Notes Files is saved.  If you wish to keep a copy of your original Notes File and not "
 											"risk losing any data from it, you must manually save a copy of your file now BEFORE you continue!"
 											"\n\nFilename: \"%1\"", "Errors").arg(m_pUserNotesDatabase->filePathName()));
@@ -1873,7 +1873,7 @@ void CConfigUserNotesDatabase::en_clickedStartNewUserNotesFile()
 													tr("Unable to save the current King James Notes File!\n\n"
 													   "Click 'Yes' to try again, or\n"
 													   "Click 'No' to lose your changes and continue on to Select a Notes File to Load, or\n"
-													   "Click 'Cancel' to return to King James Pure Bible Search...", "Errors"),
+													   "Click 'Cancel' to return to KJV Turbo Verse...", "Errors"),
 											   (QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel), QMessageBox::Yes);
 			// If the user cancelled, return back to the app:
 			if ((nResult != QMessageBox::Yes) && (nResult != QMessageBox::No)) {

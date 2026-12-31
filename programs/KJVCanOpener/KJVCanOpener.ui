@@ -33,7 +33,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>King James Pure Bible Search</string>
+   <string>KJV Turbo Verse</string>
   </property>
   <widget class="QWidget" name="centralWidget">
    <layout class="QHBoxLayout" name="horizontalLayout"/>

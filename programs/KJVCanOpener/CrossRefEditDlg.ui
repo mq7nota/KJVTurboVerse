@@ -33,7 +33,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>King James Pure Bible Search Cross Reference Editor</string>
+   <string>KJV Turbo Verse Cross Reference Editor</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
    <item row="0" column="0">

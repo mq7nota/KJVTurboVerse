@@ -538,7 +538,7 @@ CKJVCanOpener::CKJVCanOpener(CBibleDatabasePtr pBibleDatabase, QWidget *parent) 
 
 	pAction = pFileMenu->addAction(QIcon(":/res/exit.png"), tr("E&xit", "MainMenu"), g_pMyApplication.data(), SLOT(closeAllCanOpeners()));
 	pAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_Q));
-	pAction->setStatusTip(tr("Exit the King James Pure Bible Search Application", "MainMenu"));
+	pAction->setStatusTip(tr("Exit the KJV Turbo Verse Application", "MainMenu"));
 	pAction->setToolTip(tr("Exit Application", "MainMenu"));
 	pAction->setMenuRole(QAction::QuitRole);
 	pAction->setEnabled(g_pMyApplication->canQuit());
@@ -909,7 +909,7 @@ CKJVCanOpener::CKJVCanOpener(CBibleDatabasePtr pBibleDatabase, QWidget *parent) 
 	QMenu *pWindowMenu = ui.menuBar->addMenu(tr("&Window", "MainMenu"));
 
 	m_pActionBibleDatabasesList = new QAction(QIcon(":/res/gnome_window_new.png"), tr("&New Search Window...", "MainMenu"), this);
-	m_pActionBibleDatabasesList->setStatusTip(tr("Create a New King James Pure Bible Search Window", "MainMenu"));
+	m_pActionBibleDatabasesList->setStatusTip(tr("Create a New KJV Turbo Verse Window", "MainMenu"));
 	m_pActionBibleDatabasesList->setToolTip(tr("Create New Search Window", "MainMenu"));
 	if (TBibleDatabaseList::availableBibleDatabases().size() == 1) {
 		// If we only have a single available database, treat it in the old fashion of a single "New Search Window" button:
@@ -927,7 +927,7 @@ CKJVCanOpener::CKJVCanOpener(CBibleDatabasePtr pBibleDatabase, QWidget *parent) 
 
 	pAction = pWindowMenu->addAction(QIcon(":/res/window_app_list_close.png"), tr("&Close this Search Window", "MainMenu"), this, SLOT(close()));
 	pAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_W));
-	pAction->setStatusTip(tr("Close this King James Pure Bible Search Window", "MainMenu"));
+	pAction->setStatusTip(tr("Close this KJV Turbo Verse Window", "MainMenu"));
 	pAction->setToolTip(tr("Close this Search Window", "MainMenu"));
 
 	pWindowMenu->addSeparator();
@@ -1507,14 +1507,14 @@ void CKJVCanOpener::restorePersistentSettings(bool bAppRestarting)
 					if (g_pUserNotesDatabase->version() < KJN_FILE_VERSION) {
 						show();
 						displayWarning(this, tr("Loading King James Notes File", "Errors"), tr("Warning: The King James Notes File being loaded was last saved on "
-													"an older version of King James Pure Bible Search.  It will automatically be updated to this version of "
-													"King James Pure Bible Search.  However, if you wish to keep a copy of your Notes File in the old format, you must "
+													"an older version of KJV Turbo Verse.  It will automatically be updated to this version of "
+													"KJV Turbo Verse.  However, if you wish to keep a copy of your Notes File in the old format, you must "
 													"manually save a copy of your file now BEFORE you continue!\n\nFilename: \"%1\"", "Errors").arg(g_pUserNotesDatabase->filePathName()));
 					} else if (g_pUserNotesDatabase->version() > KJN_FILE_VERSION) {
 						show();
 						displayWarning(this, tr("Loading King James Notes File", "Errors"), tr("Warning: The King James Notes File being loaded was created on "
-													"a newer version of King James Pure Bible Search.  It may contain data or settings for things not "
-													"supported on this version of King James Pure Bible Search.  If so, those new things will be LOST the "
+													"a newer version of KJV Turbo Verse.  It may contain data or settings for things not "
+													"supported on this version of KJV Turbo Verse.  If so, those new things will be LOST the "
 													"next time your Notes Files is saved.  If you wish to keep a copy of your original Notes File and not "
 													"risk losing any data from it, you must manually save a copy of your file now BEFORE you continue!"
 													"\n\nFilename: \"%1\"", "Errors").arg(g_pUserNotesDatabase->filePathName()));
@@ -1844,7 +1844,7 @@ void CKJVCanOpener::closeEvent(QCloseEvent *event)
 																		   "recommended that you save it to a new file.\n\n"
 																		   "Click 'Yes' to enter a filename and save your new changes, or\n"
 																		   "Click 'No' to lose your changes and exit, or\n"
-																		   "Click 'Cancel' to return to King James Pure Bible Search...", "Errors"),
+																		   "Click 'Cancel' to return to KJV Turbo Verse...", "Errors"),
 															(QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel), QMessageBox::Yes);
 				}
 				// If the user cancelled, return:
@@ -1877,7 +1877,7 @@ void CKJVCanOpener::closeEvent(QCloseEvent *event)
 															tr("Unable to save the King James Notes File!\n\n"
 															   "Click 'Yes' to try again, or\n"
 															   "Click 'No' to lose your changes and exit, or\n"
-															   "Click 'Cancel' to return to King James Pure Bible Search...", "Errors"),
+															   "Click 'Cancel' to return to KJV Turbo Verse...", "Errors"),
 													   (QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel), QMessageBox::Yes);
 						// If the user cancelled, return back to the app:
 						if ((nResult != QMessageBox::Yes) && (nResult != QMessageBox::No)) {
@@ -2091,15 +2091,15 @@ bool CKJVCanOpener::openKJVSearchFile(const QString &strFilePathName)
 	if (nFileVersion < KJS_FILE_VERSION) {
 		show();		// Make sure we are visible if this was during construction
 		displayWarning(this, tr("Opening King James Search File", "Errors"), tr("Warning: The file you are opening was saved on "
-									"an older version of King James Pure Bible Search.  Some manual editing may be necessary "
+									"an older version of KJV Turbo Verse.  Some manual editing may be necessary "
 									"to configure any new search options added since that older version.\n\n"
 									"To avoid this message when opening this file in the future, then resave your "
 									"search phrases over top of this file, replacing this old version.", "Errors"));
 	} else if (nFileVersion > KJS_FILE_VERSION) {
 		show();		// Make sure we are visible if this was during construction
 		displayWarning(this, tr("Opening King James Search File", "Errors"), tr("Warning: The file you are opening was created on "
-									"a newer version of King James Pure Bible Search.  It may contain settings for options not "
-									"available on this version of King James Pure Bible Search.  If so, those options will be "
+									"a newer version of KJV Turbo Verse.  It may contain settings for options not "
+									"available on this version of KJV Turbo Verse.  If so, those options will be "
 									"ignored.", "Errors"));
 	}
 
@@ -3195,8 +3195,8 @@ void CKJVCanOpener::addSettingsMenu(QMainWindow *pMainWindow) const
 	QAction *pAction = nullptr;
 
 	pAction = pSettingsMenu->addAction(QIcon(":/res/Settings-icon2-128.png"), tr("Configure...", "MainMenu"), g_pMyApplication, SLOT(configureSettings()));
-	pAction->setStatusTip(tr("Configure the King James Pure Bible Search Application", "MainMenu"));
-	pAction->setToolTip(tr("Configure King James Pure Bible Search", "MainMenu"));
+	pAction->setStatusTip(tr("Configure the KJV Turbo Verse Application", "MainMenu"));
+	pAction->setToolTip(tr("Configure KJV Turbo Verse", "MainMenu"));
 	pAction->setMenuRole(QAction::PreferencesRole);
 }
 
@@ -3212,7 +3212,7 @@ void CKJVCanOpener::addHelpMenu(QMainWindow *pMainWindow, QToolBar *pToolBar) co
 	pAction->setStatusTip(tr("Display the Users Manual", "MainMenu"));
 	pAction->setToolTip(tr("Display the Users Manual", "MainMenu"));
 
-	pAction = pHelpMenu->addAction(QIcon(":/res/package_network-128.png"), tr("Goto PureBibleSearch.com...", "MainMenu"), g_pMyApplication, SLOT(gotoPureBibleSearchDotCom()));
+	pAction = pHelpMenu->addAction(QIcon(":/res/package_network-128.png"), tr("Original Program: PureBibleSearch.com...", "MainMenu"), g_pMyApplication, SLOT(gotoPureBibleSearchDotCom()));
 	pAction->setShortcut(QKeySequence(Qt::Key_F2));
 	pAction->setStatusTip(tr("Open a Web Browser and Navigate to www.PureBibleSearch.com", "MainMenu"));
 	pAction->setToolTip(tr("Goto www.PureBibleSearch.com Home Page", "MainMenu"));
@@ -3221,8 +3221,8 @@ void CKJVCanOpener::addHelpMenu(QMainWindow *pMainWindow, QToolBar *pToolBar) co
 
 	pAction = pHelpMenu->addAction(QIcon(":/res/help_icon1.png"), tr("About...", "MainMenu"), g_pMyApplication, SLOT(showHelpAbout()));
 	pAction->setShortcut(QKeySequence(Qt::Key_F1));
-	pAction->setStatusTip(tr("About the King James Pure Bible Search", "MainMenu"));
-	pAction->setToolTip(tr("About the King James Pure Bible Search...", "MainMenu"));
+	pAction->setStatusTip(tr("About the KJV Turbo Verse", "MainMenu"));
+	pAction->setToolTip(tr("About the KJV Turbo Verse...", "MainMenu"));
 	pAction->setMenuRole(QAction::AboutRole);
 	if (pToolBar) pToolBar->addAction(pAction);
 }
