@@ -1,6 +1,6 @@
 # KJV Turbo Verse
 
-**KJV Turbo Verse is an unofficial, modified fork of [King James Pure Bible Search](https://github.com/dewhisna/KingJamesPureBibleSearch) by Donna Whisnant (Dewtronics).** It is not affiliated with or endorsed by the original author. Please report problems with this version here, not to her.
+**KJV Turbo Verse is an unofficial, modified fork of [King James Pure Bible Search](https://github.com/dewhisna/KingJamesPureBibleSearch) by D. Whisnant (Dewtronics).** It is not affiliated with or endorsed by the original author. Please report problems with this version here, not to her.
 
 ## Download
 
@@ -42,7 +42,7 @@ License
 
 King James Pure Bible Search
 
-Copyright (C) 2012-2025 Donna Whisnant, a.k.a. Dewtronics.
+Copyright (C) 2012-2025 D. Whisnant, a.k.a. Dewtronics.
 
 Contact: <http://www.dewtronics.com/>
 
