@@ -92,6 +92,16 @@
        </property>
       </widget>
      </item>
+     <item>
+      <widget class="QLabel" name="lblAddingBibles">
+       <property name="text">
+        <string>To add other Bibles, put their database files (named &quot;bbl-...ccdb&quot;) in the program's &quot;db&quot; folder and restart. See also &quot;Bible Database Settings&quot; in the User Manual (Help menu), page 128.</string>
+       </property>
+       <property name="wordWrap">
+        <bool>true</bool>
+       </property>
+      </widget>
+     </item>
     </layout>
    </item>
    <item row="0" column="1">

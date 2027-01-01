@@ -685,8 +685,8 @@ CDictionaryDatabasePtr TDictionaryDatabaseList::atUUID(const QString &strUUID) c
 	QString strTargetUUID = strUUID;
 
 	if (strTargetUUID.isEmpty()) {
-		// Default database is WEB1828
-		strTargetUUID = dictionaryDescriptor(DDE_WEB1828).m_strUUID;
+		// Default database is WEB1806
+		strTargetUUID = dictionaryDescriptor(DDE_WEB1806).m_strUUID;
 	}
 
 	for (int ndx = 0; ndx < size(); ++ndx) {

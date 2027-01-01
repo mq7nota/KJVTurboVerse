@@ -14,5 +14,4 @@ highlighters, cross reference, menu, check mark, shuffle, close window,
 copy as verses, and the small "x" marks.
 
 The file names were kept from the original program, King James Pure Bible
-Search, so that later changes from it remain easy to bring in.  Other pictures in
-this folder belong to the original program and are not built into this one.
+Search, so that later changes from it remain easy to bring in.

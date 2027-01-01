@@ -257,7 +257,7 @@ const char *g_constrPureBibleSearchURL = "http://www.PureBibleSearch.com/";
 		const char *g_constrDejaVuSerif = "data/DejaVuSerif.ttf";
 	#endif
 #else
-	const char *g_constrScriptBLFontFilename = "fonts/SCRIPTBL.TTF";
+	const char *g_constrDancingScript_Bold = "fonts/DancingScript-Bold.otf";
 	const char *g_constrDejaVuSans_BoldOblique = "fonts/DejaVuSans-BoldOblique.ttf";
 	const char *g_constrDejaVuSans_Bold = "fonts/DejaVuSans-Bold.ttf";
 	const char *g_constrDejaVuSansCondensed_BoldOblique = "fonts/DejaVuSansCondensed-BoldOblique.ttf";
@@ -285,7 +285,7 @@ const char *g_constrPureBibleSearchURL = "http://www.PureBibleSearch.com/";
 
 #ifndef EMSCRIPTEN
 	const char *g_constrarrFontFilenames[] = {
-		g_constrScriptBLFontFilename,
+		g_constrDancingScript_Bold,
 		g_constrDejaVuSans_BoldOblique,
 		g_constrDejaVuSans_Bold,
 		g_constrDejaVuSansCondensed_BoldOblique,
@@ -1840,7 +1840,7 @@ int CMyApplication::execute(bool bBuildDB, int nVersion)
 	if (m_strSelectedMainDictDB.isEmpty()) {
 		// If command-line override for dictionary wasn't specified, see if a persistent setting was previously set:
 		m_strSelectedMainDictDB = strMainDictDatabaseUUID;
-		if (m_strSelectedMainDictDB.isEmpty()) m_strSelectedMainDictDB = dictionaryDescriptor(DDE_WEB1828).m_strUUID;	// Default to WEB1828 unless we're told otherwise
+		if (m_strSelectedMainDictDB.isEmpty()) m_strSelectedMainDictDB = dictionaryDescriptor(DDE_WEB1806).m_strUUID;	// Default to WEB1806 unless we're told otherwise
 	}
 
 	// Read (and/or Build) our Databases:

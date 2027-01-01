@@ -197,7 +197,7 @@ CPersistentSettings::TPersistentSettingData::TPersistentSettingData()
 		// ----
 		m_strMainBibleDatabaseUUID(bibleDescriptor(BDE_KJV).m_strUUID),			// Default to reading KJV
 		// ----
-		m_strMainDictDatabaseUUID(dictionaryDescriptor(DDE_WEB1828).m_strUUID),	// Default to reading Web1828
+		m_strMainDictDatabaseUUID(dictionaryDescriptor(DDE_WEB1806).m_strUUID),	// Default to reading Web1806
 		// ----
 		m_strApplicationLanguage(QString()),			// Default to System Locale language
 		// ----
