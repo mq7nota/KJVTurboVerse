@@ -1,9 +1,16 @@
 # Builds the Windows version and offers it as a downloadable zip.
 # To run it: Actions tab > "Build Windows version" > Run workflow.
+# Type a version number there to also get a draft release with the zip attached,
+# or leave it empty to only build.  Only the owner sees a draft until it is published.
 name: Build Windows version
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version for a draft release, such as 1.1 (leave empty to only build)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -13,6 +20,20 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 90
     steps:
+      - name: Check the version number
+        if: inputs.version != ''
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+(\.[0-9]+){1,2}$ ]]; then
+            echo "::error::Type the version as numbers only, such as 1.1"; exit 1
+          fi
+          tags=$(git ls-remote --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "refs/tags/v$VERSION")
+          if [ -n "$tags" ]; then
+            echo "::error::Version $VERSION has already been released. Pick a new number."; exit 1
+          fi
+
       - name: Get the source code
         uses: actions/checkout@v4
         with:
@@ -59,3 +80,32 @@ jobs:
           name: KJVTurboVerse-Windows
           path: KJVTurboVerse
           if-no-files-found: error
+
+  release:
+    name: Draft release
+    needs: build
+    if: inputs.version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Get the release description
+        uses: actions/checkout@v4
+
+      - name: Get the finished program
+        uses: actions/download-artifact@v4
+        with:
+          name: KJVTurboVerse-Windows
+          path: program
+
+      - name: Create the draft release
+        run: |
+          zip="$PWD/KJVTurboVerse-$VERSION-Windows.zip"
+          (cd program && zip -q -r "$zip" .)
+          sed "s/@VERSION@/$VERSION/g" .github/release-description.md > description.md
+          gh release create "v$VERSION" "$zip" --draft --target "$GITHUB_SHA" \
+            --title "KJV Turbo Verse $VERSION" --notes-file description.md
