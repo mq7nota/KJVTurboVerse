@@ -160,6 +160,8 @@ public:
 
 #ifndef IS_CONSOLE_APP
 	bool isDarkMode() const;						// System light/dark if we are following system or user selection if not
+	bool brownTint() const;						// True for brown-tinted window backgrounds, False for blue
+	void setBrownTint(bool bBrownTint);
 	bool colorThemeCanFollowSystem() const;			// True if we are able to follow system color theme (i.e. newer Qt, etc)
 #endif
 

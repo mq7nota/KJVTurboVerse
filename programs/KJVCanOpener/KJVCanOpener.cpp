@@ -3154,6 +3154,24 @@ void CKJVCanOpener::addSettingsMenu(QMainWindow *pMainWindow, QToolBar *pToolBar
 		pToolBar->addSeparator();
 		pToolBar->addAction(pAction);
 	}
+
+	// Background Tint:
+	QMenu *pTintMenu = pSettingsMenu->addMenu(tr("&Background Tint", "MainMenu"));
+	QActionGroup *pTintGroup = new QActionGroup(pTintMenu);
+	QAction *pActionBlue = pTintGroup->addAction(tr("B&lue", "MainMenu"));
+	QAction *pActionBrown = pTintGroup->addAction(tr("B&rown", "MainMenu"));
+	pActionBlue->setStatusTip(tr("Use a slightly blue window background", "MainMenu"));
+	pActionBrown->setStatusTip(tr("Use a slightly brown window background", "MainMenu"));
+	pActionBlue->setCheckable(true);
+	pActionBrown->setCheckable(true);
+	pTintMenu->addActions(pTintGroup->actions());
+	connect(pTintMenu, &QMenu::aboutToShow, pTintMenu, [pActionBlue, pActionBrown]() {
+		// Get it each time, since it could have been changed from another window:
+		(g_pMyApplication->brownTint() ? pActionBrown : pActionBlue)->setChecked(true);
+	});
+	connect(pTintGroup, &QActionGroup::triggered, pTintMenu, [pActionBrown](QAction *pTriggered) {
+		g_pMyApplication->setBrownTint(pTriggered == pActionBrown);
+	});
 }
 
 void CKJVCanOpener::addHelpMenu(QMainWindow *pMainWindow) const

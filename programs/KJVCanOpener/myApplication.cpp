@@ -57,6 +57,7 @@
 
 #include <QProxyStyle>
 #include <QStyleOption>
+#include <QSettings>
 #include <QPainter>
 #include <QPolygonF>
 #include <QToolBar>
@@ -556,16 +557,16 @@ public:
 		};
 
 		painter->save();
-		painter->fillRect(pBar->rect, QColor(235, 238, 243));
+		painter->fillRect(pBar->rect, tint().m_clrGroove);
 		if (bEnabled) {
 			painter->fillRect(proxy()->subControlRect(CC_ScrollBar, pBar, SC_ScrollBarSlider, widget),
-								fnColor(SC_ScrollBarSlider, QColor(184, 190, 199), QColor(140, 147, 158), QColor(92, 99, 110)));
+								fnColor(SC_ScrollBarSlider, tint().m_clrHandle, tint().m_clrHandleHover, tint().m_clrPressed));
 		}
 		painter->setRenderHint(QPainter::Antialiasing);
 		for (SubControl nArrow : { SC_ScrollBarSubLine, SC_ScrollBarAddLine }) {
 			const QRect rcArrow = proxy()->subControlRect(CC_ScrollBar, pBar, nArrow, widget);
 			if (rcArrow.isEmpty()) continue;
-			painter->fillRect(rcArrow, fnColor(nArrow, QColor(235, 238, 243), QColor(208, 214, 222), QColor(92, 99, 110)));
+			painter->fillRect(rcArrow, fnColor(nArrow, tint().m_clrGroove, tint().m_clrArrowHover, tint().m_clrPressed));
 			qreal nAngle = 0;			// Pointing up
 			if (pBar->orientation == Qt::Horizontal) {
 				nAngle = (((nArrow == SC_ScrollBarAddLine) == (pBar->direction == Qt::LeftToRight)) ? 90 : 270);
@@ -612,7 +613,7 @@ public:
 		} else {
 			// From Fusion style in Qt source:
 			const QColor windowText = Qt::black;
-			const QColor backGround = QColor(226, 231, 238);		// Slightly darker and bluer than the original's QColor(239, 239, 239)
+			const QColor backGround = tint().m_clrBackground;		// The original's is QColor(239, 239, 239)
 			const QColor light = backGround.lighter(150);
 			const QColor mid = (backGround.darker(130));
 			const QColor midLight = mid.lighter(110);
@@ -659,8 +660,25 @@ public:
 	}
 
 	void setDarkMode(bool bDarkMode) { m_bDarkMode = bDarkMode; }
+	void setBrownTint(bool bBrownTint) { m_bBrownTint = bBrownTint; }
 
 private:
+	struct TTint {
+		QColor m_clrBackground;
+		QColor m_clrGroove;				// Scrollbar colors
+		QColor m_clrHandle;
+		QColor m_clrHandleHover;
+		QColor m_clrArrowHover;
+		QColor m_clrPressed;
+	};
+	const TTint &tint() const
+	{
+		static const TTint blue = { QColor(226, 231, 238), QColor(235, 238, 243), QColor(184, 190, 199), QColor(140, 147, 158), QColor(208, 214, 222), QColor(92, 99, 110) };
+		static const TTint brown = { QColor(235, 230, 221), QColor(242, 239, 233), QColor(198, 190, 177), QColor(158, 148, 133), QColor(222, 215, 203), QColor(108, 99, 86) };
+		return (m_bBrownTint ? brown : blue);
+	}
+
+	bool m_bBrownTint = false;
 	bool m_bDarkMode = false;
 };
 
@@ -1423,7 +1441,10 @@ void CMyApplication::en_setTextBrightness(bool bInvert, int nBrightness)
 
 #ifndef IS_CONSOLE_APP
 
-	if (!m_pMyProxyStyle.isNull()) m_pMyProxyStyle->setDarkMode(bInvert);
+	if (!m_pMyProxyStyle.isNull()) {
+		m_pMyProxyStyle->setDarkMode(bInvert);
+		m_pMyProxyStyle->setBrownTint(brownTint());
+	}
 	setStyle(m_pMyProxyStyle);
 
 	// Note: This code needs to cooperate with the setStyleSheet in the constructor
@@ -1465,6 +1486,23 @@ void CMyApplication::en_setTextBrightness(bool bInvert, int nBrightness)
 #endif	// IS_CONSOLE_APP
 
 }
+
+#ifndef IS_CONSOLE_APP
+static const char g_constrBrownTintKey[] = "TurboVerse/BrownTint";
+
+bool CMyApplication::brownTint() const
+{
+	QSettings *pSettings = CPersistentSettings::instance()->settings();
+	return ((pSettings != nullptr) && pSettings->value(g_constrBrownTintKey, false).toBool());
+}
+
+void CMyApplication::setBrownTint(bool bBrownTint)
+{
+	QSettings *pSettings = CPersistentSettings::instance()->settings();
+	if (pSettings != nullptr) pSettings->setValue(g_constrBrownTintKey, bBrownTint);
+	en_setTextBrightness(CPersistentSettings::instance()->invertTextBrightness(), CPersistentSettings::instance()->textBrightness());
+}
+#endif
 
 void CMyApplication::en_setAdjustDialogElementBrightness(bool bAdjust)
 {
