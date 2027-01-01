@@ -60,6 +60,10 @@ public:
 
 protected:
 	void expandTreeView();			// Called by initialize() and en_modelReset() to do initial tree expansion
+	virtual void resizeEvent(QResizeEvent *event) override;
+
+protected slots:
+	void adjustTreeViewHeight();
 
 signals:
 	void changedSearchCriteria();

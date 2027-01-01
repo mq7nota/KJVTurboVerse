@@ -187,6 +187,9 @@ protected:
 	virtual void resizeEvent(QResizeEvent *event) override;
 
 	virtual QStyleOptionViewItem viewOptions() const;
+#if QT_VERSION >= 0x060000
+	virtual void initViewItemOption(QStyleOptionViewItem *option) const override;
+#endif
 
 	typedef QPair<QRect, QModelIndex> CItemViewPaintPair;
 	typedef QList<CItemViewPaintPair> CItemViewPaintPairs;

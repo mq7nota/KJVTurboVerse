@@ -56,6 +56,10 @@
 #endif
 
 #include <QProxyStyle>
+#include <QStyleOption>
+#include <QPainter>
+#include <QPolygonF>
+#include <QToolBar>
 #include <QFont>
 #include <QFontDatabase>
 #include <QTextStream>
@@ -509,6 +513,73 @@ public:
 		if (hint == QStyle::SH_ItemView_ActivateItemOnSingleClick) return 0;
 
 		return QProxyStyle::styleHint(hint, option, widget, returnData);
+	}
+
+	// Tighter toolbars:
+	virtual int pixelMetric(PixelMetric metric, const QStyleOption *option = nullptr, const QWidget *widget = nullptr) const override
+	{
+		switch (metric) {
+			case PM_ToolBarItemMargin:
+			case PM_ToolBarItemSpacing:
+			case PM_ToolBarFrameWidth:
+				return 0;
+			case PM_ToolBarSeparatorExtent:
+				return 7;
+			default:
+				return QProxyStyle::pixelMetric(metric, option, widget);
+		}
+	}
+
+	virtual QSize sizeFromContents(ContentsType type, const QStyleOption *option, const QSize &size, const QWidget *widget) const override
+	{
+		QSize szResult = QProxyStyle::sizeFromContents(type, option, size, widget);
+		if ((type == CT_ToolButton) && (widget != nullptr) && (qobject_cast<const QToolBar *>(widget->parentWidget()) != nullptr)) {
+			szResult = szResult.boundedTo(size + QSize(4, 4));
+		}
+		return szResult;
+	}
+
+	// Scrollbars with a grey handle that stands out, and that darkens under the mouse:
+	virtual void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget = nullptr) const override
+	{
+		const QStyleOptionSlider *pBar = qstyleoption_cast<const QStyleOptionSlider *>(option);
+		if ((control != CC_ScrollBar) || (pBar == nullptr) || m_bDarkMode) {
+			QProxyStyle::drawComplexControl(control, option, painter, widget);
+			return;
+		}
+
+		const bool bEnabled = (pBar->state & State_Enabled) && (pBar->maximum > pBar->minimum);
+		auto fnColor = [&](SubControl nSubControl, const QColor &clrNormal, const QColor &clrHover, const QColor &clrPressed)->QColor {
+			if (!bEnabled || !(pBar->activeSubControls & nSubControl)) return clrNormal;
+			if (pBar->state & State_Sunken) return clrPressed;
+			return ((pBar->state & State_MouseOver) ? clrHover : clrNormal);
+		};
+
+		painter->save();
+		painter->fillRect(pBar->rect, QColor(240, 240, 240));
+		if (bEnabled) {
+			painter->fillRect(proxy()->subControlRect(CC_ScrollBar, pBar, SC_ScrollBarSlider, widget),
+								fnColor(SC_ScrollBarSlider, QColor(195, 195, 195), QColor(150, 150, 150), QColor(96, 96, 96)));
+		}
+		painter->setRenderHint(QPainter::Antialiasing);
+		for (SubControl nArrow : { SC_ScrollBarSubLine, SC_ScrollBarAddLine }) {
+			const QRect rcArrow = proxy()->subControlRect(CC_ScrollBar, pBar, nArrow, widget);
+			if (rcArrow.isEmpty()) continue;
+			painter->fillRect(rcArrow, fnColor(nArrow, QColor(240, 240, 240), QColor(215, 215, 215), QColor(96, 96, 96)));
+			qreal nAngle = 0;			// Pointing up
+			if (pBar->orientation == Qt::Horizontal) {
+				nAngle = (((nArrow == SC_ScrollBarAddLine) == (pBar->direction == Qt::LeftToRight)) ? 90 : 270);
+			} else if (nArrow == SC_ScrollBarAddLine) {
+				nAngle = 180;
+			}
+			painter->save();
+			painter->translate(QRectF(rcArrow).center());
+			painter->rotate(nAngle);
+			painter->setPen(QPen(bEnabled ? QColor(80, 80, 80) : QColor(190, 190, 190), 1.6));
+			painter->drawPolyline(QPolygonF() << QPointF(-3.5, 1.75) << QPointF(0, -1.75) << QPointF(3.5, 1.75));
+			painter->restore();
+		}
+		painter->restore();
 	}
 
 	virtual void polish(QPalette &palette) override

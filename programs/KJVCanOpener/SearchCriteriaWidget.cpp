@@ -28,6 +28,9 @@
 
 #include <QColor>
 #include <QAbstractItemModel>
+#include <QHeaderView>
+#include <QScrollBar>
+#include <QTimer>
 
 // ============================================================================
 
@@ -79,6 +82,11 @@ void CSearchCriteriaWidget::initialize(CBibleDatabasePtr pBibleDatabase)
 	QAbstractItemModel *pOldModel = ui.treeViewSearchWithin->model();
 	m_pSearchWithinModel = new CSearchWithinModel(m_pBibleDatabase, m_SearchCriteria, this);
 	ui.treeViewSearchWithin->setModel(m_pSearchWithinModel);
+	// Only scroll sideways as far as the entries being shown actually go:
+	ui.treeViewSearchWithin->header()->setStretchLastSection(false);
+	ui.treeViewSearchWithin->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
+	connect(ui.treeViewSearchWithin, SIGNAL(expanded(QModelIndex)), this, SLOT(adjustTreeViewHeight()));
+	connect(ui.treeViewSearchWithin, SIGNAL(collapsed(QModelIndex)), this, SLOT(adjustTreeViewHeight()));
 	if (pOldModel) delete pOldModel;
 
 	expandTreeView();
@@ -91,17 +99,38 @@ void CSearchCriteriaWidget::initialize(CBibleDatabasePtr pBibleDatabase)
 
 void CSearchCriteriaWidget::expandTreeView()
 {
-	ui.treeViewSearchWithin->expandAll();
-	ui.treeViewSearchWithin->resizeColumnToContents(0);
+	// Start with just the top-level choices showing:
 	ui.treeViewSearchWithin->collapseAll();
 
 	for (int nRow = 0; nRow < m_pSearchWithinModel->rowCount(); ++nRow) {
-		QModelIndex index = m_pSearchWithinModel->index(nRow);
-		ui.treeViewSearchWithin->expand(index);
-		for (int nRow2 = 0; nRow2 < m_pSearchWithinModel->rowCount(index); ++nRow2) {
-			ui.treeViewSearchWithin->expand(m_pSearchWithinModel->index(nRow2, 0, index));
-		}
+		ui.treeViewSearchWithin->expand(m_pSearchWithinModel->index(nRow));
 	}
+	adjustTreeViewHeight();
+}
+
+void CSearchCriteriaWidget::adjustTreeViewHeight()
+{
+	// Keep the box short, but let it grow some while the user has things expanded:
+	const int MIN_ROWS = 5;
+	const int MAX_ROWS = 10;
+
+	const QTreeView *pTree = ui.treeViewSearchWithin;
+	QModelIndex index = m_pSearchWithinModel->index(0);
+	const int nRowHeight = pTree->sizeHintForIndex(index).height();
+	int nRows = 0;
+	while (index.isValid() && (nRows < MAX_ROWS)) {
+		++nRows;
+		index = pTree->indexBelow(index);
+	}
+	int nHeight = nRowHeight * qMax(nRows, MIN_ROWS) + 2 * pTree->frameWidth() + 2;
+	if (pTree->header()->length() > pTree->viewport()->width()) nHeight += pTree->horizontalScrollBar()->sizeHint().height();
+	if (pTree->height() != nHeight) ui.treeViewSearchWithin->setFixedHeight(nHeight);
+}
+
+void CSearchCriteriaWidget::resizeEvent(QResizeEvent *event)
+{
+	QWidget::resizeEvent(event);
+	if (m_pSearchWithinModel != nullptr) QTimer::singleShot(0, this, SLOT(adjustTreeViewHeight()));
 }
 
 void CSearchCriteriaWidget::en_changedSearchScopeMode(int ndx)
@@ -188,13 +217,15 @@ void CSearchCriteriaWidget::setTextBrightness(bool bInvert, int nBrightness)
 									"QTreeView::indicator {\n"
 									"    color: %2;\n"
 									"    background-color: %1;\n"
-									"    border: 1px solid %2;\n"
+									"    width: 9px;\n"
+									"    height: 9px;\n"
+									"    border: 1px solid #808080;\n"
 									"}\n"
 									"QTreeView::indicator:checked {\n"
-									"    image:url(:/res/checkbox2.png);\n"
+									"    image:url(:/res/checkbox_x_dark.png);\n"
 									"}\n"
 									"QTreeView::indicator:indeterminate {\n"
-									"    image:url(:/res/checkbox.png);\n"
+									"    image:url(:/res/checkbox_x_gray.png);\n"
 									"}\n"
 								)
 								.arg(clrBackground.name())
@@ -204,13 +235,15 @@ void CSearchCriteriaWidget::setTextBrightness(bool bInvert, int nBrightness)
 									"QTreeView::indicator {\n"
 									"    color: %2;\n"
 									"    background-color: %1;\n"
-									"    border: 1px solid %2;\n"
+									"    width: 9px;\n"
+									"    height: 9px;\n"
+									"    border: 1px solid #808080;\n"
 									"}\n"
 									"QTreeView::indicator:checked {\n"
-									"    image:url(:/res/checkbox.png);\n"
+									"    image:url(:/res/checkbox_x_gray.png);\n"
 									"}\n"
 									"QTreeView::indicator:indeterminate {\n"
-									"    image:url(:/res/checkbox2.png);\n"
+									"    image:url(:/res/checkbox_x_dark.png);\n"
 									"}\n"
 								)
 								.arg(clrBackground.name())
@@ -221,10 +254,10 @@ void CSearchCriteriaWidget::setTextBrightness(bool bInvert, int nBrightness)
 //								"    border: 1px solid;\n"
 //								"}\n"
 //								"QTreeView::indicator:checked {\n"
-//								"    image:url(:/res/checkbox2.png);\n"
+//								"    image:url(:/res/checkbox_x_dark.png);\n"
 //								"}\n"
 //								"QTreeView::indicator:indeterminate {\n"
-//								"    image:url(:/res/checkbox.png);\n"
+//								"    image:url(:/res/checkbox_x_gray.png);\n"
 //								"}\n"
 //							  ));
 //	}

@@ -152,10 +152,12 @@ CBrowserWidget::CBrowserWidget(CVerseListModel *pSearchResultsListModel, CBibleD
 
 	connect(&m_dlyPassageReference, SIGNAL(triggered(TPhraseTag)), this, SLOT(PassageReferenceChanged(TPhraseTag)));
 
+	connect(m_pScriptureBrowser, SIGNAL(copyVersesAvailable(bool)), this, SIGNAL(copyVersesAvailable(bool)));
 	connect(m_pScriptureBrowser, SIGNAL(activatedScriptureText()), this, SLOT(en_activatedScriptureText()));
 	connect(ui.widgetPassageReference, SIGNAL(activatedPassageReference()), this, SLOT(en_activatedPassageReference()));
 
 #ifdef USING_LITEHTML
+	connect(m_pScriptureLiteHtml, SIGNAL(copyVersesAvailable(bool)), this, SIGNAL(copyVersesAvailable(bool)));
 	connect(m_pScriptureLiteHtml, SIGNAL(activatedScriptureText()), this, SLOT(en_activatedScriptureText()));
 	connect(m_pScriptureLiteHtml, SIGNAL(titleHover(QPoint,QString)), this, SLOT(en_titleHover(QPoint,QString)));
 #endif // USING_LITEHTML
@@ -670,10 +672,7 @@ void CBrowserWidget::en_changedChapterScrollbarMode()
 void CBrowserWidget::setupChapterScrollbar()
 {
 	if (ui.scrollbarChapter != nullptr) {
-#if QT_VERSION >= 0x050000
-		Q_ASSERT(m_pChapterScrollerStyle != nullptr);
-		ui.scrollbarChapter->setStyle(m_pChapterScrollerStyle);
-#else
+#if QT_VERSION < 0x050000		// Otherwise, use the application's style so it looks like the other scrollbars
 		ui.scrollbarChapter->setStyle(&m_ChapterScrollerStyle);
 #endif
 		ui.scrollbarChapter->setRange(1, m_pBibleDatabase->bibleEntry().m_nNumChp);

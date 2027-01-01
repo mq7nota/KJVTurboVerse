@@ -252,8 +252,8 @@ protected slots:
 
 // Private Helper Functions:
 private:
-	void addSettingsMenu(QMainWindow *pMainWindow) const;
-	void addHelpMenu(QMainWindow *pMainWindow, QToolBar *pToolBar = nullptr) const;
+	void addSettingsMenu(QMainWindow *pMainWindow, QToolBar *pToolBar = nullptr) const;
+	void addHelpMenu(QMainWindow *pMainWindow) const;
 
 // Data Private:
 private:

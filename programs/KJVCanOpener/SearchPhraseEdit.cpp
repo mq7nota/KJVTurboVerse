@@ -572,6 +572,7 @@ CSearchPhraseEdit::CSearchPhraseEdit(CBibleDatabasePtr pBibleDatabase, bool bHav
 	QString strEditPhraseStatusTip = ui.editPhrase->statusTip();
 	CPhraseLineEdit *pEditPhrase = new CPhraseLineEdit(pBibleDatabase, this);
 	pEditPhrase->setObjectName(QString::fromUtf8("editPhrase"));
+	pEditPhrase->setMinimumWidth(ui.editPhrase->minimumWidth());
 	delete ui.editPhrase;
 	ui.editPhrase = pEditPhrase;
 	ui.editPhrase->setToolTip(strEditPhraseToolTip);
@@ -739,7 +740,12 @@ CPhraseLineEdit *CSearchPhraseEdit::phraseEditor() const
 
 void CSearchPhraseEdit::setPhraseEntry(const CPhraseEntry &aPhraseEntry)
 {
-	phraseEditor()->setFromPhraseEntry(aPhraseEntry, true);
+	// There are no controls for the accent and constraint options here, so don't let
+	//	a saved search turn them on where the user couldn't see or change them:
+	CPhraseEntry entry(aPhraseEntry);
+	entry.setAccentSensitive(false);
+	entry.setConstraint(PCTE_UNCONSTRAINED);
+	phraseEditor()->setFromPhraseEntry(entry, true);
 	setDisabled(aPhraseEntry.isDisabled());	// Set this one on us directly to update things (as the parsed phrase doesn't signal)
 }
 
@@ -789,11 +795,11 @@ void CSearchPhraseEdit::en_phraseChanged()
 
 void CSearchPhraseEdit::phraseStatisticsChanged() const
 {
-	QString strTemp = tr("Occurrences:", "Statistics") + QString(" ");
+	QString strTemp = tr("Tally:", "Statistics") + QString(" ");
 	if (parsedPhrase()->isDuplicate()) {
 		strTemp += tr("(Duplicate)", "Statistics");
 	} else {
-		strTemp += QString("%1/%2/%3").arg(!parsedPhrase()->isDisabled() ? (parsedPhrase()->isExcluded() ? -parsedPhrase()->GetContributingNumberOfMatches() : parsedPhrase()->GetContributingNumberOfMatches()) : 0).arg(parsedPhrase()->GetNumberOfMatchesWithin()).arg(parsedPhrase()->GetNumberOfMatches());
+		strTemp += QString("%1").arg(!parsedPhrase()->isDisabled() ? (parsedPhrase()->isExcluded() ? -parsedPhrase()->GetContributingNumberOfMatches() : parsedPhrase()->GetContributingNumberOfMatches()) : 0);
 	}
 	ui.lblOccurrenceCount->setText(strTemp);
 }

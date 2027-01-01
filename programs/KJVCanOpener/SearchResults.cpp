@@ -1294,6 +1294,14 @@ void CSearchResultsTreeView::setTextBrightness(bool bInvert, int nBrightness)
 									.arg(CPersistentSettings::textForegroundColor(bInvert, nBrightness).name()));
 }
 
+#if QT_VERSION >= 0x060000
+// Qt 6 no longer calls viewOptions(), so the colors set there have to be supplied through this instead:
+void CSearchResultsTreeView::initViewItemOption(QStyleOptionViewItem *option) const
+{
+	*option = viewOptions();
+}
+#endif
+
 QStyleOptionViewItem CSearchResultsTreeView::viewOptions() const
 {
 #if QT_VERSION >= 0x060000
@@ -1320,7 +1328,7 @@ QStyleOptionViewItem CSearchResultsTreeView::viewOptions() const
 	QColor clrHighlight = CPersistentSettings::instance()->textBackgroundColor(false, m_nTextBrightness);
 	clrHighlight.setAlpha(150);
 	optionV4.palette.setColor(QPalette::All, QPalette::Highlight, clrHighlight.darker(m_bInvertTextBrightness ? 150 : 116));
-	optionV4.palette.setColor(QPalette::Active, QPalette::Highlight, clrHighlight.darker(m_bInvertTextBrightness ? 184 : 150));
+	optionV4.palette.setColor(QPalette::Active, QPalette::Highlight, clrHighlight.darker(m_bInvertTextBrightness ? 184 : 122));
 	optionV4.palette.setColor(QPalette::All, QPalette::HighlightedText, clrForeground);
 
 	return optionV4;
@@ -1439,7 +1447,7 @@ CSearchResults::CSearchResults(CBibleDatabasePtr pBibleDatabase, QWidget *parent
 	Q_ASSERT(!g_pUserNotesDatabase.isNull());
 
 	QVBoxLayout *pLayout = new QVBoxLayout(this);
-	pLayout->setSpacing(4);
+	pLayout->setSpacing(1);
 	pLayout->setObjectName(QString::fromUtf8("verticalLayout"));
 	pLayout->setContentsMargins(0, 0, 0, 0);
 

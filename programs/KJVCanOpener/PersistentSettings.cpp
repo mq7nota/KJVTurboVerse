@@ -286,6 +286,18 @@ void CPersistentSettings::setStealthMode(const QString &strFilename)
 	}
 }
 
+// applyNewDefaults : One-time changes to settings that were saved by, or copied from, an earlier
+//	version.  The user can still change any of them afterward:
+static void applyNewDefaults(QSettings &settings)
+{
+	const QString constrDefaultsVersionKey("TurboVerse/DefaultsVersion");
+	if (settings.value(constrDefaultsVersionKey, 0).toInt() >= 1) return;
+
+	settings.setValue("MainApp/Controls/DisableToolTips", false);				// So the toolbar descriptions show
+	settings.setValue("SearchPhrases/HideMatchingPhrasesLists", true);
+	settings.setValue(constrDefaultsVersionKey, 1);
+}
+
 CPersistentSettings *CPersistentSettings::instance()
 {
 	static CPersistentSettings thePersistentSettings;
@@ -301,6 +313,7 @@ QSettings *CPersistentSettings::settings()
 		m_pSettings->setIniCodec("UTF-8");
 #endif
 		importOriginalSettings(*m_pSettings);
+		applyNewDefaults(*m_pSettings);
 	}
 	return m_pSettings;
 }

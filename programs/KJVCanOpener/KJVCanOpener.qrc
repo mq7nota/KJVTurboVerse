@@ -53,6 +53,16 @@
 		<file>res/highlighter_translucent_01-256.png</file>
 		<file>res/checkbox.png</file>
 		<file>res/checkbox2.png</file>
+		<file>res/checkbox_x_dark.png</file>
+		<file>res/checkbox_x_dark@2x.png</file>
+		<file>res/checkbox_x_dark@3x.png</file>
+		<file>res/checkbox_x_gray.png</file>
+		<file>res/checkbox_x_gray@2x.png</file>
+		<file>res/checkbox_x_gray@3x.png</file>
+		<file>res/phrase_close.png</file>
+		<file>res/phrase_close@2x.png</file>
+		<file>res/phrase_close@3x.png</file>
+		<file>res/bible_128.png</file>
 		<file>res/sticky_notes-128.png</file>
 		<file>res/sticky_notes-128a.png</file>
 		<file>res/insert-cross-reference.png</file>
@@ -92,6 +102,7 @@
 		<file>res/applications_internet-128.png</file>
 		<file>res/package_network-128.png</file>
 		<file>res/copy_128.png</file>
+		<file>res/copy_verses_128.png</file>
 		<file>res/Games-icon-dice-128.png</file>
 		<file>res/random_128.png</file>
 		<!--

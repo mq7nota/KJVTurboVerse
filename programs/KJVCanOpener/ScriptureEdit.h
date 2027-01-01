@@ -71,6 +71,7 @@ public:
 	virtual CTextNavigatorEdit &navigator() = 0;
 
 	virtual QMenu *getEditMenu() = 0;
+	virtual QAction *copyVersesAction() const = 0;
 
 	virtual bool haveSelection() const = 0;
 	virtual CSelectionPhraseTagList selection() const = 0;
@@ -116,6 +117,7 @@ public:
 	}
 
 	virtual QMenu *getEditMenu() override { return m_pEditMenu; }
+	virtual QAction *copyVersesAction() const override { return m_pActionCopyVerses; }
 
 	virtual bool haveSelection() const override {
 		return (m_lstSelectedPhrases.haveSelection());

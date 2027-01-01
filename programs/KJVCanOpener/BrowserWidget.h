@@ -81,6 +81,8 @@ public:
 
 	inline QMenu *getEditMenu(bool bPassageReferenceEditor) { return (bPassageReferenceEditor ? ui.widgetPassageReference->getEditMenu() : m_pCurrentScriptureTextBase->getEditMenu()); }
 
+	inline QAction *copyVersesAction() const { return m_pCurrentScriptureTextBase->copyVersesAction(); }
+
 	inline bool haveSelection() const { return m_pCurrentScriptureTextBase->haveSelection(); }
 	inline CSelectionPhraseTagList selection() const { return m_pCurrentScriptureTextBase->selection(); }
 
@@ -142,6 +144,7 @@ public slots:
 	void en_ChapterForward();
 
 signals:
+	void copyVersesAvailable(bool bAvailable);
 	void en_gotoIndex(const TPhraseTag &tag);
 	void activatedBrowser(bool bPassageReferenceEditor);		// bPassageReferenceEditor = true if the passage reference activated vs. the scriptureText (for menu selection)
 

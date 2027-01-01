@@ -86,7 +86,7 @@
 
 #define KJS_FILE_VERSION 3				// Current KJS File Version (King James Search file)
 #define KJVAPP_REGISTRY_VERSION 1		// Version of Registry Settings (update when changing main window layout and/or state properties)
-#define PS_SPLITTER_VERSION 1			// Persistent Settings -- Splitter Version (update when changing splitter layout and/or state properties)
+#define PS_SPLITTER_VERSION 2			// Persistent Settings -- Splitter Version (update when changing splitter layout and/or state properties)
 
 #define NUM_QUICK_ACTIONS 10
 
@@ -472,7 +472,11 @@ CKJVCanOpener::CKJVCanOpener(CBibleDatabasePtr pBibleDatabase, QWidget *parent) 
 	m_pSplitterDictionary->setStretchFactor(0, 10);
 	if (m_pSplitterDictionary->count() > 1) m_pSplitterDictionary->setStretchFactor(1, 1);
 
+	ui.horizontalLayout->setContentsMargins(4, 2, 4, 0);
 	ui.horizontalLayout->addWidget(m_pSplitter);
+
+	// Default widths (when the user hasn't picked any) : Search as narrow as it goes, and the other two equal:
+	m_pSplitter->setSizes(QList<int>() << 1 << 10000 << 10000);
 
 	// --------------------
 
@@ -753,7 +757,10 @@ CKJVCanOpener::CKJVCanOpener(CBibleDatabasePtr pBibleDatabase, QWidget *parent) 
 
 	pAction = pNavMenu->addAction(tr("Beginning of Bible", "MainMenu"), m_pBrowserWidget, SLOT(en_Bible_Beginning()));
 	pAction->setShortcut(QKeySequence(Qt::ALT | Qt::Key_Home));
+	pAction->setIcon(QIcon(":/res/bible_128.png"));
 	pAction->setStatusTip(tr("Goto the very Beginning of the Bible", "MainMenu"));
+	pAction->setToolTip(tr("Go to Beginning of Bible", "MainMenu"));
+	QAction *pActionBibleBeginning = pAction;
 	connect(pAction, SIGNAL(triggered()), m_pBrowserWidget, SLOT(setFocusBrowser()));
 	pAction = pNavMenu->addAction(tr("Ending of Bible", "MainMenu"), m_pBrowserWidget, SLOT(en_Bible_Ending()));
 	pAction->setShortcut(QKeySequence(Qt::ALT | Qt::Key_End));
@@ -838,11 +845,20 @@ CKJVCanOpener::CKJVCanOpener(CBibleDatabasePtr pBibleDatabase, QWidget *parent) 
 	pAction = pNavMenu->addAction(QIcon(":/res/random_128.png"), tr("Goto Ran&dom Passage", "MainMenu"));
 	pAction->setStatusTip(tr("Goto a Random Bible Passage", "MainMenu"));
 	pAction->setToolTip(tr("Goto Random Passage", "MainMenu"));
-	ui.browserNavigationToolBar->addAction(pAction);
+	ui.browserNavigationToolBar->addAction(pActionBibleBeginning);
 	connect(pAction, SIGNAL(triggered()), this, SLOT(en_gotoRandomPassage()));
 
 	ui.browserNavigationToolBar->addSeparator();
 	ui.browserNavigationToolBar->addAction(m_pActionViewDetails);
+
+	// This doesn't have the Ctrl+V shortcut itself, because that has to remain as paste when in the Search Phrase editors:
+	pAction = new QAction(QIcon(":/res/copy_verses_128.png"), tr("Copy as Verses", "MainMenu"), this);
+	pAction->setStatusTip(tr("Copy selected passage browser text as Formatted Verses to the clipboard", "MainMenu"));
+	pAction->setToolTip(tr("Copy as Verses", "MainMenu") + QString(" (%1)").arg(QKeySequence(Qt::CTRL | Qt::Key_V).toString(QKeySequence::NativeText)));
+	pAction->setEnabled(m_pBrowserWidget->copyVersesAction()->isEnabled());
+	connect(m_pBrowserWidget, SIGNAL(copyVersesAvailable(bool)), pAction, SLOT(setEnabled(bool)));
+	connect(pAction, &QAction::triggered, this, [this]() { m_pBrowserWidget->copyVersesAction()->trigger(); });
+	ui.browserNavigationToolBar->addAction(pAction);
 #ifdef USE_GEMATRIA
 	if (TBibleDatabaseList::useGematria()) {
 		ui.browserNavigationToolBar->addAction(m_pActionViewGematria);
@@ -854,7 +870,7 @@ CKJVCanOpener::CKJVCanOpener(CBibleDatabasePtr pBibleDatabase, QWidget *parent) 
 
 #if (!defined(EMSCRIPTEN) && !defined(IS_CONSOLE_APP)) || defined(Q_OS_WASM)
 	// --- Settings Menu
-	addSettingsMenu(this);
+	addSettingsMenu(this, ui.mainToolBar);
 
 	pAction = new QAction(this);
 	pAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_F1));
@@ -952,9 +968,7 @@ CKJVCanOpener::CKJVCanOpener(CBibleDatabasePtr pBibleDatabase, QWidget *parent) 
 #endif
 
 	// --- Help Menu
-	ui.mainToolBar->addSeparator();
-
-	addHelpMenu(this, ui.mainToolBar);
+	addHelpMenu(this);
 
 	// -------------------- Quick Activate:
 
@@ -3188,7 +3202,7 @@ void CKJVCanOpener::setSpeechActionEnables()
 
 #endif
 
-void CKJVCanOpener::addSettingsMenu(QMainWindow *pMainWindow) const
+void CKJVCanOpener::addSettingsMenu(QMainWindow *pMainWindow, QToolBar *pToolBar) const
 {
 	Q_ASSERT(pMainWindow != nullptr);
 	QMenu *pSettingsMenu = pMainWindow->menuBar()->addMenu(tr("Se&ttings", "MainMenu"));
@@ -3198,9 +3212,13 @@ void CKJVCanOpener::addSettingsMenu(QMainWindow *pMainWindow) const
 	pAction->setStatusTip(tr("Configure the KJV Turbo Verse Application", "MainMenu"));
 	pAction->setToolTip(tr("Configure KJV Turbo Verse", "MainMenu"));
 	pAction->setMenuRole(QAction::PreferencesRole);
+	if (pToolBar) {
+		pToolBar->addSeparator();
+		pToolBar->addAction(pAction);
+	}
 }
 
-void CKJVCanOpener::addHelpMenu(QMainWindow *pMainWindow, QToolBar *pToolBar) const
+void CKJVCanOpener::addHelpMenu(QMainWindow *pMainWindow) const
 {
 	Q_ASSERT(pMainWindow != nullptr);
 	QMenu *pHelpMenu = pMainWindow->menuBar()->addMenu(tr("&Help", "MainMenu"));
@@ -3211,12 +3229,6 @@ void CKJVCanOpener::addHelpMenu(QMainWindow *pMainWindow, QToolBar *pToolBar) co
 	pAction->setShortcut(QKeySequence(Qt::SHIFT | Qt::Key_F1));
 	pAction->setStatusTip(tr("Display the User Manual of the original program, King James Pure Bible Search", "MainMenu"));
 	pAction->setToolTip(tr("Display the User Manual of the original program, King James Pure Bible Search", "MainMenu"));
-
-	pAction = pHelpMenu->addAction(QIcon(":/res/package_network-128.png"), tr("Original Program: PureBibleSearch.com...", "MainMenu"), g_pMyApplication, SLOT(gotoPureBibleSearchDotCom()));
-	pAction->setShortcut(QKeySequence(Qt::Key_F2));
-	pAction->setStatusTip(tr("Open a Web Browser and Navigate to www.PureBibleSearch.com", "MainMenu"));
-	pAction->setToolTip(tr("Goto www.PureBibleSearch.com Home Page", "MainMenu"));
-	if (pToolBar) pToolBar->addAction(pAction);
 #endif
 
 	pAction = pHelpMenu->addAction(QIcon(":/res/help_icon1.png"), tr("About...", "MainMenu"), g_pMyApplication, SLOT(showHelpAbout()));
@@ -3224,5 +3236,4 @@ void CKJVCanOpener::addHelpMenu(QMainWindow *pMainWindow, QToolBar *pToolBar) co
 	pAction->setStatusTip(tr("About the KJV Turbo Verse", "MainMenu"));
 	pAction->setToolTip(tr("About the KJV Turbo Verse...", "MainMenu"));
 	pAction->setMenuRole(QAction::AboutRole);
-	if (pToolBar) pToolBar->addAction(pAction);
 }
