@@ -318,30 +318,6 @@ QSettings *CPersistentSettings::settings()
 	return m_pSettings;
 }
 
-const CPhraseList CPersistentSettings::userPhrases(const QString &strUUID) const
-{
-	return m_mapUserPhrases.value(strUUID);
-}
-
-void CPersistentSettings::setUserPhrases(const QString &strUUID, const CPhraseList &lstUserPhrases)
-{
-	m_mapUserPhrases[strUUID] = lstUserPhrases;
-	emit changedUserPhrases(strUUID);
-}
-
-void CPersistentSettings::addUserPhrase(const QString &strUUID, const CPhraseEntry &aPhraseEntry)
-{
-	if (userPhrases(strUUID).contains(aPhraseEntry)) return;
-	m_mapUserPhrases[strUUID].append(aPhraseEntry);
-	emit changedUserPhrases(strUUID);
-}
-
-void CPersistentSettings::removeUserPhrase(const QString &strUUID, const CPhraseEntry &aPhraseEntry)
-{
-	if (!userPhrases(strUUID).contains(aPhraseEntry)) return;
-	m_mapUserPhrases[strUUID].removeAll(aPhraseEntry);
-	emit changedUserPhrases(strUUID);
-}
 
 void CPersistentSettings::togglePersistentSettingData(bool bCopy)
 {

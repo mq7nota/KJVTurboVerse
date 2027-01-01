@@ -521,7 +521,6 @@ void CPhraseLineEdit::en_dropCommonPhrasesClicked()
 	if (pModel == nullptr) return;
 
 	CPhraseList phrases = m_pBibleDatabase->phraseList();
-	phrases.append(CPersistentSettings::instance()->userPhrases(m_pBibleDatabase->compatibilityUUID()));
 	phrases.removeDuplicates();
 	pModel->setPhraseList(phrases);
 	pModel->sort(0, Qt::AscendingOrder);
@@ -535,10 +534,9 @@ void CPhraseLineEdit::en_changedSearchPhraseCompleterFilterMode(SEARCH_COMPLETIO
 
 // ============================================================================
 
-CSearchPhraseEdit::CSearchPhraseEdit(CBibleDatabasePtr pBibleDatabase, bool bHaveUserDatabase, QWidget *parent) :
+CSearchPhraseEdit::CSearchPhraseEdit(CBibleDatabasePtr pBibleDatabase, QWidget *parent) :
 	QWidget(parent),
 	m_pBibleDatabase(pBibleDatabase),
-	m_bHaveUserDatabase(bHaveUserDatabase),
 	m_bLastPhraseChangeHadResults(false),
 	m_bUpdateInProgress(false),
 	m_pMatchingPhrasesModel(nullptr),
@@ -600,8 +598,6 @@ CSearchPhraseEdit::CSearchPhraseEdit(CBibleDatabasePtr pBibleDatabase, bool bHav
 	ui.chkExclude->setChecked(ui.editPhrase->isExcluded());
 	ui.chkDisable->setChecked(parsedPhrase()->isDisabled());
 	ui.comboConstrainTo->setCurrentIndex(ui.comboConstrainTo->findData(ui.editPhrase->constraint()));
-	ui.buttonAddPhrase->setEnabled(false);
-	ui.buttonDelPhrase->setEnabled(false);
 	ui.buttonClear->setEnabled(true);
 
 	ui.toolButtonShowMatchingPhrases->setChecked(false);
@@ -624,8 +620,6 @@ CSearchPhraseEdit::CSearchPhraseEdit(CBibleDatabasePtr pBibleDatabase, bool bHav
 	connect(&m_dlyTextChanged, SIGNAL(triggered()), this, SLOT(en_phraseChanged()));
 	connect(CPersistentSettings::instance(), SIGNAL(changedSearchPhraseActivationDelay(int)), this, SLOT(setSearchActivationDelay(int)));
 
-	connect(CPersistentSettings::instance(), SIGNAL(changedUserPhrases(QString)), this, SLOT(setPhraseButtonEnables(QString)));
-
 	connect(ui.chkCaseSensitive, SIGNAL(clicked(bool)), this, SLOT(en_CaseSensitiveChanged(bool)));
 	connect(ui.editPhrase, SIGNAL(changeCaseSensitive(bool)), this, SLOT(en_CaseSensitiveChanged(bool)));
 	connect(ui.chkAccentSensitive, SIGNAL(clicked(bool)), this, SLOT(en_AccentSensitiveChanged(bool)));
@@ -635,8 +629,6 @@ CSearchPhraseEdit::CSearchPhraseEdit(CBibleDatabasePtr pBibleDatabase, bool bHav
 	connect(ui.chkDisable, SIGNAL(clicked(bool)), this, SLOT(setDisabled(bool)));
 	connect(ui.comboConstrainTo, SIGNAL(currentIndexChanged(int)), this, SLOT(en_ConstraintComboChanged(int)));
 	connect(ui.editPhrase, SIGNAL(changeConstraint(PHRASE_CONSTRAINED_TO_ENUM)), this, SLOT(en_ConstraintChanged(PHRASE_CONSTRAINED_TO_ENUM)));
-	connect(ui.buttonAddPhrase, SIGNAL(clicked()), this, SLOT(en_phraseAdd()));
-	connect(ui.buttonDelPhrase, SIGNAL(clicked()), this, SLOT(en_phraseDel()));
 	connect(ui.buttonClear, SIGNAL(clicked()), this, SLOT(en_phraseClear()));
 	connect(ui.editPhrase, SIGNAL(activatedPhraseEditor(const CPhraseLineEdit*)), this, SIGNAL(activatedPhraseEditor(const CPhraseLineEdit*)));
 	connect(ui.buttonRemove, SIGNAL(clicked()), this, SLOT(closeSearchPhrase()));
@@ -767,7 +759,6 @@ void CSearchPhraseEdit::en_phraseChanged()
 	phraseEditor()->processPendingUpdateCompleter();
 
 	m_phraseEntry.setFromPhrase(*pPhrase);
-	setPhraseButtonEnables();
 
 	// If last time, this phrase didn't have anything meaningful, if it still doesn't
 	//		then there's no need to send a notification as the overall search results
@@ -859,50 +850,22 @@ void CSearchPhraseEdit::setDisabled(bool bDisabled)
 	ui.chkExclude->setEnabled(!bDisabled);
 	ui.comboConstrainTo->setEnabled(!bDisabled);
 	ui.editPhrase->getDropListButton()->setEnabled(!bDisabled);
-	setPhraseButtonEnables();
 	m_bUpdateInProgress = false;
 	if (bCurrentDisable != bDisabled) {
 		en_phraseChanged();									// Unlike Case-Sensitive and Accent-Sensitive, CPhraseLineEdit doesn't have a signals handler for this to trigger a phraseChaged.  So we must do it here.
 	}
 }
 
-void CSearchPhraseEdit::en_phraseAdd()
-{
-	CPersistentSettings::instance()->addUserPhrase(m_pBibleDatabase->compatibilityUUID(), m_phraseEntry);
-//	setPhraseButtonEnables();
-	focusEditor();
-}
-
-void CSearchPhraseEdit::en_phraseDel()
-{
-	CPersistentSettings::instance()->removeUserPhrase(m_pBibleDatabase->compatibilityUUID(), m_phraseEntry);
-//	setPhraseButtonEnables();
-	focusEditor();
-}
-
 void CSearchPhraseEdit::en_phraseClear()
 {
 	m_phraseEntry.clear();
 	ui.editPhrase->clear();
-	// No need to call setPhraseButtonEnables because the textChanged event caused by the call above will do it for us
 	en_CaseSensitiveChanged(false);
 	en_AccentSensitiveChanged(false);
 	en_ExcludeChanged(false);
 	setDisabled(false);
 	en_ConstraintChanged(PCTE_UNCONSTRAINED);
 	focusEditor();
-}
-
-void CSearchPhraseEdit::setPhraseButtonEnables(const QString &strUUID)
-{
-	if ((strUUID.isEmpty()) || (strUUID.compare(m_pBibleDatabase->compatibilityUUID(), Qt::CaseInsensitive) == 0)) {
-		bool bCommonFound = m_pBibleDatabase->phraseList().contains(m_phraseEntry);
-		bool bUserFound = CPersistentSettings::instance()->userPhrases(m_pBibleDatabase->compatibilityUUID()).contains(m_phraseEntry);
-		bool bHaveText = (!m_phraseEntry.text().isEmpty());
-		ui.buttonAddPhrase->setEnabled(!parsedPhrase()->isDisabled() && m_bHaveUserDatabase && bHaveText && !bUserFound && !bCommonFound);
-		ui.buttonDelPhrase->setEnabled(!parsedPhrase()->isDisabled() && m_bHaveUserDatabase && bHaveText && bUserFound);
-//		ui.buttonClear->setEnabled(!parsedPhrase()->isDisabled() && !ui.editPhrase->toPlainText().isEmpty());
-	}
 }
 
 void CSearchPhraseEdit::resizeEvent(QResizeEvent *event)

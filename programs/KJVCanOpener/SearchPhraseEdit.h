@@ -148,7 +148,7 @@ class CSearchPhraseEdit : public QWidget
 	Q_OBJECT
 
 public:
-	explicit CSearchPhraseEdit(CBibleDatabasePtr pBibleDatabase, bool bHaveUserDatabase = true, QWidget *parent = nullptr);
+	explicit CSearchPhraseEdit(CBibleDatabasePtr pBibleDatabase, QWidget *parent = nullptr);
 	virtual ~CSearchPhraseEdit();
 
 	virtual bool eventFilter(QObject *pObject, QEvent *pEvent) override;
@@ -188,10 +188,7 @@ protected slots:
 	void en_ExcludeChanged(bool bExclude);
 	void en_ConstraintChanged(PHRASE_CONSTRAINED_TO_ENUM nConstraint);
 	void en_ConstraintComboChanged(int nIndex);
-	void en_phraseAdd();
-	void en_phraseDel();
 	void en_phraseClear();
-	void setPhraseButtonEnables(const QString &strUUID = QString());
 
 	virtual void resizeEvent(QResizeEvent *event) override;
 	void en_showMatchingPhrases(bool bShow);
@@ -201,7 +198,6 @@ protected slots:
 // Data Private:
 private:
 	CBibleDatabasePtr m_pBibleDatabase;
-	bool m_bHaveUserDatabase;			// True if there is a user database defined (used for enabling add/remove icons)
 	CPhraseEntry m_phraseEntry;			// Last phrase entry (updated on phrase changed signal)
 	bool m_bLastPhraseChangeHadResults;	// True if the last en_phraseChanged() notification from the phrase editor had resulting matches, used to optimize change notifications
 	bool m_bUpdateInProgress;			// case-sensitivity update in progress (to guard against re-entrance)

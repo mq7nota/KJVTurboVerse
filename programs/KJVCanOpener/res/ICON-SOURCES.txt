@@ -1,0 +1,18 @@
+Where the pictures used by KJV Turbo Verse come from
+====================================================
+
+Bible picture (bible.ico, bible_48.png, bible_128.png, Database4-128.png,
+turboverse_splash.png, turboverse_about.png): made by the owner of this project.
+
+Tango Icon Library 0.8.90, released to the public domain by its authors
+(http://tango.freedesktop.org/Tango_Icon_Library): the clear, speaker, note,
+settings, folder, font, globe, arrow, properties, cancel, delete, exit, new,
+open, save, copy, home, help, info, flag, add, remove and refresh icons.
+
+Drawn for this project: link, dictionary, gematria, push pins, clear-left,
+highlighters, cross reference, menu, check mark, shuffle, close window,
+copy as verses, and the small "x" marks.
+
+The file names were kept from the original program, King James Pure Bible
+Search, so that later changes from it remain easy to bring in.  Other pictures in
+this folder belong to the original program and are not built into this one.

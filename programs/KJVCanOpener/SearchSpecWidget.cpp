@@ -48,10 +48,9 @@ QSize CSearchPhraseScrollArea::sizeHint() const
 
 // ============================================================================
 
-CSearchSpecWidget::CSearchSpecWidget(CBibleDatabasePtr pBibleDatabase, bool bHaveUserDatabase, QWidget *parent)
+CSearchSpecWidget::CSearchSpecWidget(CBibleDatabasePtr pBibleDatabase, QWidget *parent)
 	:	QWidget(parent),
 		m_pBibleDatabase(pBibleDatabase),
-		m_bHaveUserDatabase(bHaveUserDatabase),
 		m_pLayoutPhrases(nullptr),
 		m_bDoingResizing(false),
 		m_pLastEditorActive(nullptr),
@@ -319,7 +318,7 @@ CSearchPhraseEdit *CSearchSpecWidget::addSearchPhrase()
 {
 	Q_ASSERT(!m_pBibleDatabase.isNull());
 
-	CSearchPhraseEdit *pPhraseWidget = new CSearchPhraseEdit(m_pBibleDatabase, haveUserDatabase(), this);
+	CSearchPhraseEdit *pPhraseWidget = new CSearchPhraseEdit(m_pBibleDatabase, this);
 	connect(pPhraseWidget, SIGNAL(resizing(CSearchPhraseEdit*)), this, SLOT(en_phraseResizing(CSearchPhraseEdit*)));
 	connect(pPhraseWidget, SIGNAL(closingSearchPhrase(CSearchPhraseEdit*)), this, SLOT(en_closingSearchPhrase(CSearchPhraseEdit*)));
 	connect(pPhraseWidget, SIGNAL(changingShowMatchingPhrases(CSearchPhraseEdit*)), this, SLOT(en_changingShowMatchingPhrases(CSearchPhraseEdit*)));

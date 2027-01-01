@@ -62,7 +62,7 @@ class CSearchSpecWidget : public QWidget
 	Q_OBJECT
 
 public:
-	explicit CSearchSpecWidget(CBibleDatabasePtr pBibleDatabase, bool bHaveUserDatabase = true, QWidget *parent = nullptr);
+	explicit CSearchSpecWidget(CBibleDatabasePtr pBibleDatabase, QWidget *parent = nullptr);
 	virtual ~CSearchSpecWidget();
 
 	QString searchPhraseSummaryText() const;
@@ -120,14 +120,12 @@ protected slots:
 	void en_changedHideMatchingPhrasesLists(bool bHideMatchingPhrasesLists);
 
 protected:
-	bool haveUserDatabase() const { return m_bHaveUserDatabase; }
 
 	virtual bool eventFilter(QObject *obj, QEvent *ev) override;
 
 // Data Private:
 private:
 	CBibleDatabasePtr m_pBibleDatabase;
-	bool m_bHaveUserDatabase;				// True if there is a user database defined (used for enabling add/remove icons)
 
 // UI Private:
 private:

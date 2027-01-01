@@ -556,16 +556,16 @@ public:
 		};
 
 		painter->save();
-		painter->fillRect(pBar->rect, QColor(240, 240, 240));
+		painter->fillRect(pBar->rect, QColor(235, 238, 243));
 		if (bEnabled) {
 			painter->fillRect(proxy()->subControlRect(CC_ScrollBar, pBar, SC_ScrollBarSlider, widget),
-								fnColor(SC_ScrollBarSlider, QColor(195, 195, 195), QColor(150, 150, 150), QColor(96, 96, 96)));
+								fnColor(SC_ScrollBarSlider, QColor(184, 190, 199), QColor(140, 147, 158), QColor(92, 99, 110)));
 		}
 		painter->setRenderHint(QPainter::Antialiasing);
 		for (SubControl nArrow : { SC_ScrollBarSubLine, SC_ScrollBarAddLine }) {
 			const QRect rcArrow = proxy()->subControlRect(CC_ScrollBar, pBar, nArrow, widget);
 			if (rcArrow.isEmpty()) continue;
-			painter->fillRect(rcArrow, fnColor(nArrow, QColor(240, 240, 240), QColor(215, 215, 215), QColor(96, 96, 96)));
+			painter->fillRect(rcArrow, fnColor(nArrow, QColor(235, 238, 243), QColor(208, 214, 222), QColor(92, 99, 110)));
 			qreal nAngle = 0;			// Pointing up
 			if (pBar->orientation == Qt::Horizontal) {
 				nAngle = (((nArrow == SC_ScrollBarAddLine) == (pBar->direction == Qt::LeftToRight)) ? 90 : 270);
@@ -612,7 +612,7 @@ public:
 		} else {
 			// From Fusion style in Qt source:
 			const QColor windowText = Qt::black;
-			const QColor backGround = QColor(239, 239, 239);
+			const QColor backGround = QColor(226, 231, 238);		// Slightly darker and bluer than the original's QColor(239, 239, 239)
 			const QColor light = backGround.lighter(150);
 			const QColor mid = (backGround.darker(130));
 			const QColor midLight = mid.lighter(110);

@@ -1272,25 +1272,6 @@ void CKJVCanOpener::savePersistentSettings(bool bSaveLastSearchOnly)
 	// Last Search:
 	m_pSearchSpecWidget->writeKJVSearchFile(settings, groupCombine(m_pBibleDatabase->compatibilityUUID(), constrLastSearchGroup));
 
-	// User Search Phrases Settings:
-	CPhraseList phrases;
-	phrases.append(CPersistentSettings::instance()->userPhrases(m_pBibleDatabase->compatibilityUUID()));
-	CPhraseListModel mdlPhrases(phrases);
-	mdlPhrases.sort(0, Qt::AscendingOrder);
-	phrases = mdlPhrases.phraseList();
-
-	settings.beginWriteArray(groupCombine(m_pBibleDatabase->compatibilityUUID(), constrUserSearchPhrasesGroup));
-	settings.remove("");
-	for (int ndx = 0; ndx < phrases.size(); ++ndx) {
-		settings.setArrayIndex(ndx);
-		settings.setValue("Phrase", phrases.at(ndx).text());
-		settings.setValue("CaseSensitive", phrases.at(ndx).caseSensitive());
-		settings.setValue("AccentSensitive", phrases.at(ndx).accentSensitive());
-		settings.setValue("Exclude", phrases.at(ndx).isExcluded());
-		// Note: Not saving constraint since it isn't part of the actual text of the phrase
-	}
-	settings.endArray();
-
 	if (!bSaveLastSearchOnly) {
 		// Current Browser Reference and Browser Settings:
 		settings.beginGroup(constrBrowserViewGroup);
@@ -1594,49 +1575,6 @@ void CKJVCanOpener::restorePersistentSettings(bool bAppRestarting)
 			} else {
 				Q_ASSERT(false);			// Should never end up here...
 				m_pSearchSpecWidget->readKJVSearchFile(settings, constrLastSearchGroup);
-			}
-
-			if ((bIsFirstCanOpener) || (bIsFirstCanOpenerForThisBibleDB)) {
-				// User Search Phrases Settings:
-				CPhraseList lstUserPhrases;
-				int nPhrases;
-
-				// Move old deprecated Bible Database settings to new UUID for backward compatibility:
-				if (m_pBibleDatabase->compatibilityUUID().compare(bibleDescriptor(BDE_KJV).m_strUUID, Qt::CaseInsensitive) == 0) {
-					nPhrases = settings.beginReadArray(constrUserSearchPhrasesGroup);
-					if (nPhrases != 0) {
-						lstUserPhrases.reserve(lstUserPhrases.size() + nPhrases);
-						for (int ndx = 0; ndx < nPhrases; ++ndx) {
-							CPhraseEntry phrase;
-							settings.setArrayIndex(ndx);
-							phrase.setText(settings.value("Phrase", QString()).toString());
-							phrase.setCaseSensitive(settings.value("CaseSensitive", false).toBool());
-							phrase.setAccentSensitive(settings.value("AccentSensitive", false).toBool());
-							phrase.setExclude(settings.value("Exclude", false).toBool());
-							if (phrase.text().isEmpty()) continue;
-							lstUserPhrases.append(phrase);
-						}
-					}
-					settings.endArray();
-				}
-
-				nPhrases = settings.beginReadArray(groupCombine(m_pBibleDatabase->compatibilityUUID(), constrUserSearchPhrasesGroup));
-				if (nPhrases != 0) {
-					lstUserPhrases.reserve(lstUserPhrases.size() + nPhrases);
-					for (int ndx = 0; ndx < nPhrases; ++ndx) {
-						CPhraseEntry phrase;
-						settings.setArrayIndex(ndx);
-						phrase.setText(settings.value("Phrase", QString()).toString());
-						phrase.setCaseSensitive(settings.value("CaseSensitive", false).toBool());
-						phrase.setAccentSensitive(settings.value("AccentSensitive", false).toBool());
-						phrase.setExclude(settings.value("Exclude", false).toBool());
-						// Note: Not saving constraint since it isn't part of the actual text of the phrase
-						if (phrase.text().isEmpty()) continue;
-						lstUserPhrases.append(phrase);
-					}
-				}
-				settings.endArray();
-				if (lstUserPhrases.size()) CPersistentSettings::instance()->setUserPhrases(m_pBibleDatabase->compatibilityUUID(), lstUserPhrases);
 			}
 
 			// Restore our activation delay:
