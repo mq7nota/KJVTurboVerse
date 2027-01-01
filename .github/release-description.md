@@ -1,7 +1,11 @@
 **KJV Turbo Verse** is a King James Bible search program for Windows. It is an unofficial fork of [King James Pure Bible Search](https://github.com/dewhisna/KingJamesPureBibleSearch) by Donna Whisnant, with a simpler, more compact screen layout.
 
 ### What's new in @VERSION@
-- (Describe the changes here before publishing)
+- Much smaller download
+- One dictionary (Webster's Compendious Dictionary, 1806) instead of eight reference works
+- Removed the Reina-Valera Gómez 2010 Bible and two fonts that were under copyright
+- Settings > Configure > Bible Database now explains how to add other Bibles
+- Case, Exclude and Disable now share one line, for a more compact search panel
 
 ### How to run it
 1. Download `KJVTurboVerse-@VERSION@-Windows.zip` below and unzip it.
