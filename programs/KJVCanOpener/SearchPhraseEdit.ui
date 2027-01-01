@@ -46,7 +46,7 @@
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout_3">
      <property name="spacing">
-      <number>6</number>
+      <number>0</number>
      </property>
      <item>
       <spacer name="horizontalSpacer_2">
@@ -54,11 +54,11 @@
         <enum>Qt::Horizontal</enum>
        </property>
        <property name="sizeType">
-        <enum>QSizePolicy::Preferred</enum>
+        <enum>QSizePolicy::Fixed</enum>
        </property>
        <property name="sizeHint" stdset="0">
         <size>
-         <width>6</width>
+         <width>1</width>
          <height>20</height>
         </size>
        </property>
@@ -246,7 +246,7 @@
        <item row="1" column="0">
         <layout class="QGridLayout" name="gridLayout_4">
          <property name="horizontalSpacing">
-          <number>6</number>
+          <number>1</number>
          </property>
          <property name="verticalSpacing">
           <number>0</number>
@@ -270,7 +270,7 @@
            </property>
           </widget>
          </item>
-         <item row="0" column="1">
+         <item row="1" column="0">
           <widget class="QCheckBox" name="chkAccentSensitive">
            <property name="visible">
             <bool>false</bool>
@@ -292,7 +292,7 @@
            </property>
           </widget>
          </item>
-         <item row="1" column="0">
+         <item row="0" column="1">
           <widget class="QCheckBox" name="chkExclude">
            <property name="sizePolicy">
             <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
@@ -311,7 +311,7 @@
            </property>
           </widget>
          </item>
-         <item row="0" column="2">
+         <item row="0" column="3">
           <spacer name="horizontalSpacer_3">
            <property name="orientation">
             <enum>Qt::Horizontal</enum>
@@ -324,7 +324,7 @@
            </property>
           </spacer>
          </item>
-         <item row="1" column="1">
+         <item row="0" column="2">
           <widget class="QCheckBox" name="chkDisable">
            <property name="sizePolicy">
             <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
