@@ -69,29 +69,13 @@ CSearchSpecWidget::CSearchSpecWidget(CBibleDatabasePtr pBibleDatabase, QWidget *
 
 	// Create pushButton for inserting a new Search Phrase:
 	QKeySequence ksAddSearchPhrase(QKeySequence(Qt::CTRL | Qt::Key_P));
-	QString strAddButtonText = tr("Add Phrase", "MainMenu");
-	strAddButtonText += QString(" (%1)").arg(ksAddSearchPhrase.toString(QKeySequence::NativeText));
-	m_buttonAddSearchPhrase.setText(strAddButtonText);
+	m_buttonAddSearchPhrase.setText(tr("Add Search Phrase", "MainMenu"));
+	m_buttonAddSearchPhrase.setToolTip(tr("Add another word or phrase", "MainMenu") + QString(" (%1)").arg(ksAddSearchPhrase.toString(QKeySequence::NativeText)));
 	m_buttonAddSearchPhrase.setShortcut(ksAddSearchPhrase);
 	m_buttonAddSearchPhrase.setStatusTip(tr("Add another Phrase to the current Search Criteria", "MainMenu"));
 	m_buttonAddSearchPhrase.adjustSize();			// Must adjust size here so its height() will be correct or else addSearchPhrase() won't set correct height for the scroll area
 	connect(&m_buttonAddSearchPhrase, SIGNAL(clicked()), this, SLOT(addSearchPhrase()));
 	m_pLayoutPhrases->addWidget(&m_buttonAddSearchPhrase);
-
-	// Create separator between the two buttons:
-	m_frameAddCopySeparator.setFrameShape(QFrame::HLine);
-	m_frameAddCopySeparator.setFrameShadow(QFrame::Raised);
-	m_frameAddCopySeparator.setLineWidth(2);
-	m_frameAddCopySeparator.adjustSize();			// Must adjust size here so its height() will be correct or else addSearchPhrase() won't set correct height for the scroll area
-	m_pLayoutPhrases->addWidget(&m_frameAddCopySeparator);
-
-	// Create pushButton for Copying Search Phrase Summary:
-	m_buttonCopySummary.setText(tr("&Copy Summary", "MainMenu"));
-	m_buttonCopySummary.setToolTip(tr("Copy Search Phrase Summary to Clipboard", "MainMenu"));
-	m_buttonCopySummary.adjustSize();				// Must adjust size here so its height() will be correct or else addSearchPhrase() won't set correct height for the scroll area
-	connect(&m_buttonCopySummary, SIGNAL(clicked()), this, SIGNAL(copySearchPhraseSummary()));
-	m_pLayoutPhrases->addWidget(&m_buttonCopySummary);
-	m_buttonCopySummary.setEnabled(false);
 
 	CSearchPhraseEdit *pFirstSearchPhraseEditor = addSearchPhrase();
 
@@ -164,11 +148,6 @@ QString CSearchSpecWidget::searchWindowDescription() const
 
 // ------------------------------------------------------------------
 
-void CSearchSpecWidget::enableCopySearchPhraseSummary(bool bEnable)
-{
-	m_buttonCopySummary.setEnabled(bEnable);
-}
-
 void CSearchSpecWidget::setSearchScopeMode(CSearchCriteria::SEARCH_SCOPE_MODE_ENUM mode)
 {
 	ui.widgetSearchCriteria->setSearchScopeMode(mode);
@@ -181,7 +160,7 @@ void CSearchSpecWidget::reset()
 	closeAllSearchPhrases();
 	for (int nCount = 0; nCount < CPersistentSettings::instance()->initialNumberOfSearchPhrases(); ++nCount)
 		addSearchPhrase();
-	ui.widgetSearchCriteria->setSearchScopeMode(CSearchCriteria::SSME_UNSCOPED);
+	ui.widgetSearchCriteria->setSearchScopeMode(CSearchCriteria::SSME_VERSE);
 	ui.widgetSearchCriteria->setSearchWithin(QString());
 }
 
@@ -194,13 +173,13 @@ void CSearchSpecWidget::clearAllSearchPhrases()
 
 void CSearchSpecWidget::readKJVSearchFile(QSettings &kjsFile, const QString &strSubgroup)
 {
-	CSearchCriteria::SEARCH_SCOPE_MODE_ENUM nSearchScope = CSearchCriteria::SSME_UNSCOPED;
+	CSearchCriteria::SEARCH_SCOPE_MODE_ENUM nSearchScope = CSearchCriteria::SSME_VERSE;
 	QString strSearchWithin;
 
 	closeAllSearchPhrases();
 
 	kjsFile.beginGroup(groupCombine(strSubgroup, "SearchCriteria"));
-	nSearchScope = static_cast<CSearchCriteria::SEARCH_SCOPE_MODE_ENUM>(kjsFile.value("SearchScope", CSearchCriteria::SSME_UNSCOPED).toInt());
+	nSearchScope = static_cast<CSearchCriteria::SEARCH_SCOPE_MODE_ENUM>(kjsFile.value("SearchScope", CSearchCriteria::SSME_VERSE).toInt());
 	strSearchWithin = kjsFile.value("SearchWithin", QString()).toString();
 	if ((nSearchScope < SSME_MINIMUM) ||
 		(nSearchScope > SSME_MAXIMUM)) {
@@ -398,8 +377,6 @@ void CSearchSpecWidget::resizeScrollAreaLayout()
 		nHeight += m_lstSearchPhraseEditors.at(ndx)->sizeHint().height();
 	}
 	nHeight += m_buttonAddSearchPhrase.height();
-	nHeight += m_frameAddCopySeparator.height();
-	nHeight += m_buttonCopySummary.height();
 	if (nWidth == 0) nWidth = ui.scrollAreaWidgetContents->minimumSize().width();
 	ui.scrollAreaWidgetContents->setMinimumSize(nWidth, nHeight);
 

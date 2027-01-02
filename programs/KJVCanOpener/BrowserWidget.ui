@@ -173,7 +173,7 @@
           <item>
            <widget class="QLabel" name="lblBkChp">
             <property name="text">
-             <string>Book/Chapter:</string>
+             <string>Book/Chapter/Verse:</string>
             </property>
             <property name="buddy">
              <cstring>comboBk</cstring>
@@ -189,6 +189,13 @@
           </item>
           <item>
            <widget class="QComboBox" name="comboBkChp">
+            <property name="sizeAdjustPolicy">
+             <enum>QComboBox::AdjustToContents</enum>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QComboBox" name="comboBkVrs">
             <property name="sizeAdjustPolicy">
              <enum>QComboBox::AdjustToContents</enum>
             </property>
@@ -437,6 +444,7 @@
  <tabstops>
   <tabstop>comboBk</tabstop>
   <tabstop>comboBkChp</tabstop>
+  <tabstop>comboBkVrs</tabstop>
   <tabstop>textBrowserMainText</tabstop>
   <tabstop>comboTstBk</tabstop>
   <tabstop>comboTstChp</tabstop>

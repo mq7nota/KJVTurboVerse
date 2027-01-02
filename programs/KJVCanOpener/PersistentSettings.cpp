@@ -291,11 +291,16 @@ void CPersistentSettings::setStealthMode(const QString &strFilename)
 static void applyNewDefaults(QSettings &settings)
 {
 	const QString constrDefaultsVersionKey("TurboVerse/DefaultsVersion");
-	if (settings.value(constrDefaultsVersionKey, 0).toInt() >= 1) return;
+	const int nDefaultsVersion = settings.value(constrDefaultsVersionKey, 0).toInt();
 
-	settings.setValue("MainApp/Controls/DisableToolTips", false);				// So the toolbar descriptions show
-	settings.setValue("SearchPhrases/HideMatchingPhrasesLists", true);
-	settings.setValue(constrDefaultsVersionKey, 1);
+	if (nDefaultsVersion < 1) {
+		settings.setValue("MainApp/Controls/DisableToolTips", false);			// So the toolbar descriptions show
+		settings.setValue("SearchPhrases/HideMatchingPhrasesLists", true);
+	}
+	if (nDefaultsVersion < 2) {
+		settings.setValue("SearchPhrases/InitialNumberOfSearchPhrases", 1);
+	}
+	if (nDefaultsVersion < 2) settings.setValue(constrDefaultsVersionKey, 2);
 }
 
 CPersistentSettings *CPersistentSettings::instance()

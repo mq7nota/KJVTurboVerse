@@ -46,6 +46,9 @@
 
 #include <QIcon>
 #include <QVBoxLayout>
+#include <QMap>
+#include <QBoxLayout>
+#include <QScrollArea>
 #include <QHBoxLayout>
 #include <QScrollBar>
 #include <QGridLayout>
@@ -94,6 +97,12 @@ static QPointer<QColorDialog> g_pdlgColor;
 
 #define FONT_MIN_SIZE 6
 #define FONT_MAX_SIZE 144
+
+// For settings that are kept for compatibility, but aren't worth showing:
+static void hideSettings(std::initializer_list<QWidget *> lstWidgets)
+{
+	for (QWidget *pWidget : lstWidgets) pWidget->setVisible(false);
+}
 
 // ============================================================================
 
@@ -1957,10 +1966,17 @@ CConfigSearchOptions::CConfigSearchOptions(QWidget *parent)
 	ui.spinAutoCompleterActivationDelay->setEnabled(false);
 #endif
 
+	// Kept, but not shown:
+	hideSettings({ ui.lblSearchPhraseCompleterMode, ui.comboSearchPhraseCompleterMode,
+					ui.lblSearchPhraseActivationDelay, ui.spinSearchPhraseActivationDelay,
+					ui.lblAutoCompleterActivationDelay, ui.spinAutoCompleterActivationDelay,
+					ui.checkBoxHideNotFoundInStatistics });
+
 	connect(ui.comboSearchPhraseCompleterMode, SIGNAL(currentIndexChanged(int)), this, SLOT(en_changedSearchPhraseCompleterFilterMode(int)));
 	connect(ui.spinSearchPhraseActivationDelay, SIGNAL(valueChanged(int)), this, SLOT(en_changedSearchPhraseActivationDelay(int)));
 	connect(ui.spinAutoCompleterActivationDelay, SIGNAL(valueChanged(int)), this, SLOT(en_changedAutoCompleterActivationDelay(int)));
 	connect(ui.spinInitialNumberOfSearchPhrases, SIGNAL(valueChanged(int)), this, SLOT(en_changedInitialNumberOfSearchPhrases(int)));
+	connect(ui.checkBoxReopenLastSearch, SIGNAL(clicked(bool)), this, SLOT(en_changedReopenLastSearch(bool)));
 	connect(ui.checkBoxHideMatchingPhrasesLists, SIGNAL(clicked(bool)), this, SLOT(en_changedHideMatchingPhrasesLists(bool)));
 	connect(ui.checkBoxAutoExpandSearchResultsTree, SIGNAL(clicked(bool)), this, SLOT(en_changedAutoExpandSearchResultsTree(bool)));
 	connect(ui.checkBoxHideNotFoundInStatistics, SIGNAL(clicked(bool)), this, SLOT(en_changedHideNotFoundInStatistics(bool)));
@@ -1989,6 +2005,7 @@ void CConfigSearchOptions::loadSettings()
 	ui.spinSearchPhraseActivationDelay->setValue(CPersistentSettings::instance()->searchActivationDelay());
 	ui.spinAutoCompleterActivationDelay->setValue(CPersistentSettings::instance()->autoCompleterActivationDelay());
 	ui.spinInitialNumberOfSearchPhrases->setValue(CPersistentSettings::instance()->initialNumberOfSearchPhrases());
+	ui.checkBoxReopenLastSearch->setChecked(CPersistentSettings::instance()->reopenLastSearch());
 	ui.checkBoxHideMatchingPhrasesLists->setChecked(CPersistentSettings::instance()->hideMatchingPhrasesLists());
 	ui.checkBoxAutoExpandSearchResultsTree->setChecked(CPersistentSettings::instance()->autoExpandSearchResultsTree());
 	ui.checkBoxHideNotFoundInStatistics->setChecked(CPersistentSettings::instance()->hideNotFoundInStatistcs());
@@ -2011,6 +2028,7 @@ void CConfigSearchOptions::saveSettings()
 	CPersistentSettings::instance()->setSearchActivationDelay(ui.spinSearchPhraseActivationDelay->value());
 	CPersistentSettings::instance()->setAutoCompleterActivationDelay(ui.spinAutoCompleterActivationDelay->value());
 	CPersistentSettings::instance()->setInitialNumberOfSearchPhrases(ui.spinInitialNumberOfSearchPhrases->value());
+	CPersistentSettings::instance()->setReopenLastSearch(ui.checkBoxReopenLastSearch->isChecked());
 	CPersistentSettings::instance()->setHideMatchingPhrasesLists(ui.checkBoxHideMatchingPhrasesLists->isChecked());
 	CPersistentSettings::instance()->setAutoExpandSearchResultsTree(ui.checkBoxAutoExpandSearchResultsTree->isChecked());
 	CPersistentSettings::instance()->setHideNotFoundInStatistics(ui.checkBoxHideNotFoundInStatistics->isChecked());
@@ -2054,6 +2072,15 @@ void CConfigSearchOptions::en_changedInitialNumberOfSearchPhrases(int nValue)
 	emit dataChanged(false);
 }
 
+void CConfigSearchOptions::en_changedReopenLastSearch(bool bReopenLastSearch)
+{
+	if (m_bLoadingData) return;
+
+	Q_UNUSED(bReopenLastSearch);
+	m_bIsDirty = true;
+	emit dataChanged(false);
+}
+
 void CConfigSearchOptions::en_changedHideMatchingPhrasesLists(bool bHideMatchingPhrasesLists)
 {
 	if (m_bLoadingData) return;
@@ -2089,6 +2116,14 @@ CConfigBrowserOptions::CConfigBrowserOptions(QWidget *parent)
 		m_bLoadingData(false)
 {
 	ui.setupUi(this);
+
+	// Kept, but not shown:
+	hideSettings({ ui.lblBrowserNavigationActivationDelay, ui.spinBrowserNavigationActivationDelay,
+					ui.lblBrowserPassageReferenceActivationDelay, ui.spinBrowserPassageReferenceActivationDelay,
+					ui.checkBoxShowExcludedSearchResults,
+					ui.lblChapterScrollbarMode, ui.comboBoxChapterScrollbarMode,
+					ui.lblRandomPassageWeightMode, ui.comboBoxRandomPassageWeightMode,
+					ui.lblFootnoteRenderingMode, ui.comboBoxFootnoteRenderingMode });
 
 	ui.comboBoxChapterScrollbarMode->addItem(tr("None", "ScrollbarModes"), CSME_NONE);
 	ui.comboBoxChapterScrollbarMode->addItem(tr("Left-Side", "ScrollbarModes"), CSME_LEFT);
@@ -2420,6 +2455,10 @@ CConfigCopyOptions::CConfigCopyOptions(CBibleDatabasePtr pBibleDatabase, QWidget
 	Q_ASSERT(!pBibleDatabase.isNull());
 
 	ui.setupUi(this);
+
+	// Kept, but not shown (references are only copied with their verses):
+	hideSettings({ ui.checkBoxCopyOCntInSearchResultsRefs, ui.checkBoxCopyWrdNdxInSearchResultsRefs,
+					ui.lblCopySearchResultsRefsPreview, ui.lineEditCopySearchResultsRefsPreview });
 
 	initialize();
 
@@ -3059,6 +3098,9 @@ CConfigGeneralSettings::CConfigGeneralSettings(CBibleDatabasePtr pBibleDatabase,
 
 	ui.setupUi(this);
 
+	// Kept, but not shown:
+	hideSettings({ ui.lblDictionaryOptions, ui.frameDictionaryOptions });
+
 	connect(ui.widgetSearchOptions, SIGNAL(dataChanged(bool)), this, SIGNAL(dataChanged(bool)));
 	connect(ui.widgetBrowserOptions, SIGNAL(dataChanged(bool)), this, SIGNAL(dataChanged(bool)));
 	connect(ui.widgetDictionaryOptions, SIGNAL(dataChanged(bool)), this, SIGNAL(dataChanged(bool)));
@@ -3267,6 +3309,49 @@ void CConfigTTSOptions::en_changedTTSVoiceSelection(int nIndex)
 // ============================================================================
 // ============================================================================
 
+// Holds one settings page, so that only the page scrolls when the screen is too small for it:
+class CConfigPageScrollArea : public QScrollArea
+{
+public:
+	CConfigPageScrollArea(QWidget *pPage, bool bKeepAtTop, QWidget *parent)
+		:	QScrollArea(parent)
+	{
+		// Tighten the spacing:
+		const QList<QLayout *> lstLayouts = pPage->findChildren<QLayout *>();
+		for (QLayout *pLayout : lstLayouts) {
+			if (QGridLayout *pGrid = qobject_cast<QGridLayout *>(pLayout)) {
+				pGrid->setVerticalSpacing(4);
+			} else if (QBoxLayout *pBox = qobject_cast<QBoxLayout *>(pLayout)) {
+				if ((pBox->direction() == QBoxLayout::TopToBottom) || (pBox->direction() == QBoxLayout::BottomToTop)) pBox->setSpacing(4);
+			}
+			if (pLayout->parentWidget() && (pLayout->parentWidget()->layout() == pLayout)) pLayout->setContentsMargins(6, 4, 6, 4);
+		}
+
+		setFrameShape(QFrame::NoFrame);
+		setWidgetResizable(true);
+		if (bKeepAtTop) {
+			QWidget *pHolder = new QWidget(this);
+			QVBoxLayout *pHolderLayout = new QVBoxLayout(pHolder);
+			pHolderLayout->setContentsMargins(0, 0, 0, 0);
+			pHolderLayout->addWidget(pPage);
+			pHolderLayout->addStretch(1);
+			setWidget(pHolder);
+		} else {
+			setWidget(pPage);
+		}
+	}
+
+	virtual QSize sizeHint() const override
+	{
+		// The natural size of the page (the base class has a small built-in limit)
+		return widget()->sizeHint().expandedTo(widget()->minimumSizeHint()) + QSize(verticalScrollBar()->sizeHint().width(), 2);
+	}
+
+	virtual QSize minimumSizeHint() const override { return QSize(200, 120); }
+};
+
+// ============================================================================
+
 CConfiguration::CConfiguration(CBibleDatabasePtr pBibleDatabase, CDictionaryDatabasePtr pDictionary, QWidget *parent, CONFIGURATION_PAGE_SELECTION_ENUM nInitialPage)
 	:	QwwConfigWidget(parent),
 		m_pGeneralSettingsConfig(nullptr),
@@ -3275,7 +3360,6 @@ CConfiguration::CConfiguration(CBibleDatabasePtr pBibleDatabase, CDictionaryData
 #if !defined(EMSCRIPTEN) && !defined(VNCSERVER)
 		m_pUserNotesDatabaseConfig(nullptr),
 #endif
-		m_pBibleDatabaseConfig(nullptr),
 #if defined(USING_DICTIONARIES)
 		m_pDictDatabaseConfig(nullptr),
 #endif
@@ -3293,7 +3377,6 @@ CConfiguration::CConfiguration(CBibleDatabasePtr pBibleDatabase, CDictionaryData
 #if !defined(EMSCRIPTEN) && !defined(VNCSERVER)
 	m_pUserNotesDatabaseConfig = new CConfigUserNotesDatabase(g_pUserNotesDatabase, this);
 #endif
-	m_pBibleDatabaseConfig = new CConfigBibleDatabase(this);
 #if defined(USING_DICTIONARIES)
 	m_pDictDatabaseConfig = new CConfigDictDatabase(this);
 #endif
@@ -3302,19 +3385,27 @@ CConfiguration::CConfiguration(CBibleDatabasePtr pBibleDatabase, CDictionaryData
 	m_pTTSOptionsConfig = new CConfigTTSOptions(this);
 #endif
 
-	addGroup(m_pGeneralSettingsConfig, QIcon(":/res/ControlPanel-256.png"), tr("General Settings", "MainMenu"));
-	addGroup(m_pCopyOptionsConfig, QIcon(":/res/copy_128.png"), tr("Copy Options", "MainMenu"));
-	addGroup(m_pTextFormatConfig, QIcon(":/res/Font_Graphics_Color_Icon_128.png"), tr("Text Color and Fonts", "MainMenu"));
+	QMap<QWidget *, QWidget *> mapPages;			// Settings page to the scrolling holder we put it in
+	auto &&fnAddPage = [this, &mapPages](QWidget *pPage, const QIcon &icon, const QString &strName, bool bKeepAtTop)->void {
+		QWidget *pHolder = new CConfigPageScrollArea(pPage, bKeepAtTop, this);
+		mapPages[pPage] = pHolder;
+		addGroup(pHolder, icon, strName);
+	};
+
+	setIconSize(QSize(32, 32));
+	if (QListWidget *pPageList = findChild<QListWidget *>()) pPageList->setMinimumWidth(135);
+	fnAddPage(m_pGeneralSettingsConfig, QIcon(":/res/ControlPanel-256.png"), tr("General Settings", "MainMenu"), true);
+	fnAddPage(m_pCopyOptionsConfig, QIcon(":/res/copy_128.png"), tr("Copy Options", "MainMenu"), false);
+	fnAddPage(m_pTextFormatConfig, QIcon(":/res/Font_Graphics_Color_Icon_128.png"), tr("Text Color and Fonts", "MainMenu"), false);
 #if !defined(EMSCRIPTEN) && !defined(VNCSERVER)
-	addGroup(m_pUserNotesDatabaseConfig, QIcon(":/res/Data_management_Icon_128.png"), tr("Notes File Settings", "MainMenu"));
+	fnAddPage(m_pUserNotesDatabaseConfig, QIcon(":/res/Data_management_Icon_128.png"), tr("Notes File Settings", "MainMenu"), false);
 #endif
-	addGroup(m_pBibleDatabaseConfig, QIcon(":/res/Database4-128.png"), tr("Bible Database", "MainMenu"));
 #if defined(USING_DICTIONARIES)
-	addGroup(m_pDictDatabaseConfig, QIcon(":/res/Apps-accessories-dictionary-icon-128.png"), tr("Dictionary Database", "MainMenu"));
+	fnAddPage(m_pDictDatabaseConfig, QIcon(":/res/Apps-accessories-dictionary-icon-128.png"), tr("Dictionary Database", "MainMenu"), false);
 #endif
-	addGroup(m_pLocaleConfig, QIcon(":/res/language_256.png"), tr("Locale Settings", "MainMenu"));
+	fnAddPage(m_pLocaleConfig, QIcon(":/res/language_256.png"), tr("Locale Settings", "MainMenu"), true);
 #if defined(USING_QT_SPEECH) && !defined(EMSCRIPTEN) && !defined(VNCSERVER)
-	addGroup(m_pTTSOptionsConfig, QIcon(":/res/Actions-text-speak-icon-128.png"), tr("Text-To-Speech", "MainMenu"));
+	fnAddPage(m_pTTSOptionsConfig, QIcon(":/res/Actions-text-speak-icon-128.png"), tr("Text-To-Speech", "MainMenu"), false);
 #endif
 
 	QWidget *pSelect = m_pGeneralSettingsConfig;		// Default page
@@ -3334,9 +3425,6 @@ CConfiguration::CConfiguration(CBibleDatabasePtr pBibleDatabase, CDictionaryData
 			pSelect = m_pUserNotesDatabaseConfig;
 			break;
 #endif
-		case CPSE_BIBLE_DATABASE:
-			pSelect = m_pBibleDatabaseConfig;
-			break;
 #if defined(USING_DICTIONARIES)
 		case CPSE_DICT_DATABASE:
 			pSelect = m_pDictDatabaseConfig;
@@ -3357,7 +3445,7 @@ CConfiguration::CConfiguration(CBibleDatabasePtr pBibleDatabase, CDictionaryData
 			break;
 	}
 
-	setCurrentGroup(pSelect);
+	setCurrentGroup(mapPages.value(pSelect));
 
 	connect(m_pGeneralSettingsConfig, SIGNAL(dataChanged(bool)), this, SIGNAL(dataChanged(bool)));
 	connect(m_pCopyOptionsConfig, SIGNAL(dataChanged(bool)), this, SIGNAL(dataChanged(bool)));
@@ -3365,7 +3453,6 @@ CConfiguration::CConfiguration(CBibleDatabasePtr pBibleDatabase, CDictionaryData
 #if !defined(EMSCRIPTEN) && !defined(VNCSERVER)
 	connect(m_pUserNotesDatabaseConfig, SIGNAL(dataChanged(bool)), this, SIGNAL(dataChanged(bool)));
 #endif
-	connect(m_pBibleDatabaseConfig, SIGNAL(dataChanged(bool)), this, SIGNAL(dataChanged(bool)));
 #if defined(USING_DICTIONARIES)
 	connect(m_pDictDatabaseConfig, SIGNAL(dataChanged(bool)), this, SIGNAL(dataChanged(bool)));
 #endif
@@ -3388,7 +3475,6 @@ void CConfiguration::loadSettings()
 #if !defined(EMSCRIPTEN) && !defined(VNCSERVER)
 	m_pUserNotesDatabaseConfig->loadSettings();
 #endif
-	m_pBibleDatabaseConfig->loadSettings();
 #if defined(USING_DICTIONARIES)
 	m_pDictDatabaseConfig->loadSettings();
 #endif
@@ -3406,7 +3492,6 @@ void CConfiguration::saveSettings()
 #if !defined(EMSCRIPTEN) && !defined(VNCSERVER)
 	m_pUserNotesDatabaseConfig->saveSettings();
 #endif
-	m_pBibleDatabaseConfig->saveSettings();
 #if defined(USING_DICTIONARIES)
 	m_pDictDatabaseConfig->saveSettings();
 #endif
@@ -3429,8 +3514,6 @@ bool CConfiguration::isDirty(CONFIGURATION_PAGE_SELECTION_ENUM nPage) const
 #endif
 		case CPSE_TEXT_FORMAT:
 			return m_pTextFormatConfig->isDirty();
-		case CPSE_BIBLE_DATABASE:
-			return m_pBibleDatabaseConfig->isDirty();
 #if defined(USING_DICTIONARIES)
 		case CPSE_DICT_DATABASE:
 			return m_pDictDatabaseConfig->isDirty();
@@ -3449,7 +3532,6 @@ bool CConfiguration::isDirty(CONFIGURATION_PAGE_SELECTION_ENUM nPage) const
 					m_pUserNotesDatabaseConfig->isDirty() ||
 #endif
 					m_pTextFormatConfig->isDirty() ||
-					m_pBibleDatabaseConfig->isDirty() ||
 #if defined(USING_DICTIONARIES)
 					m_pDictDatabaseConfig->isDirty() ||
 #endif
@@ -3486,6 +3568,8 @@ CConfigurationDialog::CConfigurationDialog(CBibleDatabasePtr pBibleDatabase, CDi
 
 	// --------------------------------------------------------------
 
+	setWindowTitle(tr("Settings", "MainMenu"));
+
 	QVBoxLayout *pLayout = new QVBoxLayout(this);
 	pLayout->setObjectName(QString::fromUtf8("verticalLayout"));
 
@@ -3505,9 +3589,8 @@ CConfigurationDialog::CConfigurationDialog(CBibleDatabasePtr pBibleDatabase, CDi
 
 	setSizeGripEnabled(true);
 
-	m_pConfiguration->setMinimumWidth(m_pConfiguration->sizeHint().width());
-	updateGeometry();
-	adjustSize();
+	// Start at the natural size (the application keeps every dialog within the screen):
+	resize(sizeHint());
 
 	connect(m_pButtonBox, SIGNAL(accepted()), this, SLOT(accept()));
 	connect(m_pButtonBox, SIGNAL(rejected()), this, SLOT(reject()));

@@ -42,7 +42,6 @@ public:
 	virtual ~CAboutDlg();
 
 private slots:
-	void en_resizeMe();
 	void en_licenseDisplay();
 
 // Data Private:
@@ -51,16 +50,23 @@ private:
 
 // UI Private:
 private:
-	QGraphicsPixmapItem *m_pBethelChurch;
-	QGraphicsTextItem *m_pAppTitle;
-	QGraphicsTextItem *m_pExtraVersionInfo;
-	QGraphicsTextItem *m_pAppSpecialVersion;
-	QGraphicsTextItem *m_pAppBuildDateTime;
-	QGraphicsTextItem *m_pQtVersion;
-	QGraphicsTextItem *m_pBroughtToYouBy;
-	QGraphicsTextItem *m_pBethelURL;
-
 	Ui::CAboutDlg ui;
+};
+
+// ============================================================================
+
+// Shows some text with a Close button, scrolling when it doesn't fit:
+class CTextPageDlg : public QDialog
+{
+public:
+	CTextPageDlg(const QString &strTitle, const QString &strHtml, const QSize &szPage, QWidget *parent);
+};
+
+// The one page of help:
+class CHelpDlg : public CTextPageDlg
+{
+public:
+	explicit CHelpDlg(QWidget *parent);
 };
 
 // ============================================================================

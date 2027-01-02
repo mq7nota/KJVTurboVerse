@@ -139,6 +139,13 @@
      </item>
     </layout>
    </item>
+   <item row="7" column="0">
+    <widget class="QCheckBox" name="checkBoxReopenLastSearch">
+     <property name="text">
+      <string>Reopen my last &amp;search when the program starts</string>
+     </property>
+    </widget>
+   </item>
    <item row="4" column="0">
     <widget class="QCheckBox" name="checkBoxHideMatchingPhrasesLists">
      <property name="text">
@@ -174,6 +181,7 @@
   <tabstop>spinSearchPhraseActivationDelay</tabstop>
   <tabstop>spinAutoCompleterActivationDelay</tabstop>
   <tabstop>spinInitialNumberOfSearchPhrases</tabstop>
+  <tabstop>checkBoxReopenLastSearch</tabstop>
   <tabstop>checkBoxHideMatchingPhrasesLists</tabstop>
   <tabstop>checkBoxAutoExpandSearchResultsTree</tabstop>
   <tabstop>checkBoxHideNotFoundInStatistics</tabstop>

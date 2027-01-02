@@ -49,9 +49,13 @@ jobs:
 
       - name: Compile
         shell: cmd
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
+          set "VERSION_OPTION="
+          if not "%VERSION%"=="" set "VERSION_OPTION=-DTURBOVERSE_VERSION=%VERSION%"
           call "C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
-          cmake -S programs -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOPTION_TEXT_TO_SPEECH=OFF || exit /b 1
+          cmake -S programs -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DOPTION_TEXT_TO_SPEECH=OFF %VERSION_OPTION% || exit /b 1
           cmake --build build --target KJVTurboVerse || exit /b 1
 
       - name: Gather the files the program needs
@@ -60,13 +64,12 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $src = 'programs/KJVCanOpener'
           $app = 'KJVTurboVerse/app'
-          New-Item -ItemType Directory -Force "$app/db", "$app/fonts", "$app/translations", "$app/doc" | Out-Null
+          New-Item -ItemType Directory -Force "$app/db", "$app/fonts", "$app/translations" | Out-Null
           Copy-Item build/KJVCanOpener/KJVTurboVerse.exe $app
           Get-ChildItem build -Recurse -Filter *.dll | Copy-Item -Destination $app
-          Copy-Item "$src/db/*.ccdb", "$src/db/dct-web1806.s3db" "$app/db"
+          Copy-Item "$src/db/bbl-kjv1769.ccdb", "$src/db/dct-web1806.s3db" "$app/db"
           Copy-Item "$src/fonts/DejaVu*.ttf", "$src/fonts/DancingScript*" "$app/fonts"
           Copy-Item build/KJVCanOpener/translations/*.qm "$app/translations"
-          Copy-Item "$src/doc/KingJamesPureBibleSearch.pdf" "$app/doc"
           Copy-Item LICENSE.txt, "$src/gpl-3.0.txt" KJVTurboVerse
           windeployqt --release --no-translations --no-opengl-sw --no-system-d3d-compiler "$app/KJVTurboVerse.exe"
           if ($LASTEXITCODE -ne 0) { exit 1 }

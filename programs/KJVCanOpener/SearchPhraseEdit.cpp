@@ -786,11 +786,16 @@ void CSearchPhraseEdit::en_phraseChanged()
 
 void CSearchPhraseEdit::phraseStatisticsChanged() const
 {
-	QString strTemp = tr("Tally:", "Statistics") + QString(" ");
-	if (parsedPhrase()->isDuplicate()) {
-		strTemp += tr("(Duplicate)", "Statistics");
+	QString strTemp;
+	if (phraseEntry().text().trimmed().isEmpty()) {
+		strTemp = QString(" ");			// Keeps the line's height
+	} else if (parsedPhrase()->isDisabled()) {
+		strTemp = tr("Turned off", "Statistics");
+	} else if (parsedPhrase()->isDuplicate()) {
+		strTemp = tr("(Duplicate)", "Statistics");
 	} else {
-		strTemp += QString("%1").arg(!parsedPhrase()->isDisabled() ? (parsedPhrase()->isExcluded() ? -parsedPhrase()->GetContributingNumberOfMatches() : parsedPhrase()->GetContributingNumberOfMatches()) : 0);
+		int nVerses = parsedPhrase()->GetNumberOfVersesWithin();
+		strTemp = ((nVerses == 1) ? tr("In 1 verse", "Statistics") : tr("In %L1 verses", "Statistics").arg(nVerses));
 	}
 	ui.lblOccurrenceCount->setText(strTemp);
 }

@@ -135,6 +135,7 @@ CBrowserWidget::CBrowserWidget(CVerseListModel *pSearchResultsListModel, CBibleD
 
 	connect(ui.comboBk, SIGNAL(currentIndexChanged(int)), this, SLOT(delayBkComboIndexChanged(int)));
 	connect(ui.comboBkChp, SIGNAL(currentIndexChanged(int)), this, SLOT(delayBkChpComboIndexChanged(int)));
+	connect(ui.comboBkVrs, SIGNAL(activated(int)), this, SLOT(en_activatedVerseCombo(int)));
 	connect(ui.comboTstBk, SIGNAL(currentIndexChanged(int)), this, SLOT(delayTstBkComboIndexChanged(int)));
 	connect(ui.comboTstChp, SIGNAL(currentIndexChanged(int)), this, SLOT(delayTstChpComboIndexChanged(int)));
 	connect(ui.comboBibleBk, SIGNAL(currentIndexChanged(int)), this, SLOT(delayBibleBkComboIndexChanged(int)));
@@ -744,6 +745,8 @@ void CBrowserWidget::en_selectionChanged()
 		TPhraseTag tagSelection = m_pScriptureBrowser->selection().primarySelection();
 
 		if (tagSelection.isSet()) {
+			if ((tagSelection.relIndex().book() == m_ndxCurrent.book()) &&
+				(tagSelection.relIndex().chapter() == m_ndxCurrent.chapter())) showVerseInCombo(tagSelection.relIndex().verse());
 			emit wordUnderCursorChanged(m_pBibleDatabase, tagSelection);
 		}
 	}
@@ -1163,6 +1166,7 @@ void CBrowserWidget::setChapter(const CRelIndex &ndx)
 
 	ui.comboBkChp->setCurrentIndex(ui.comboBkChp->findData(0));
 	ui.comboBibleChp->setCurrentIndex(ui.comboBibleChp->findData(0));
+	ui.comboBkVrs->clear();
 
 	if ((m_ndxCurrent.book() == 0) || ((m_ndxCurrent.chapter() == 0) && (ndx.word() == 0))) {
 		m_pScriptureBrowser->clear();
@@ -1199,6 +1203,13 @@ void CBrowserWidget::setChapter(const CRelIndex &ndx)
 	}
 
 	ui.comboBkChp->setCurrentIndex(ui.comboBkChp->findData(ndxVirtual.chapter()));
+
+	const CChapterEntry *pChapter = m_pBibleDatabase->chapterEntry(CRelIndex(ndxVirtual.book(), ndxVirtual.chapter(), 0, 0));
+	if (pChapter != nullptr) {
+		for (unsigned int ndxVrs=1; ndxVrs<=pChapter->m_nNumVrs; ++ndxVrs) {
+			ui.comboBkVrs->addItem(QString("%1").arg(ndxVrs), ndxVrs);
+		}
+	}
 
 	unsigned int nTstChp = 0;
 	unsigned int nBibleChp = 0;
@@ -1257,6 +1268,23 @@ void CBrowserWidget::setChapter(const CRelIndex &ndx)
 void CBrowserWidget::setVerse(const CRelIndex &ndx)
 {
 	m_ndxCurrent.setIndex(m_ndxCurrent.book(), m_ndxCurrent.chapter(), ndx.verse(), 0);
+	showVerseInCombo(ndx.verse());
+}
+
+void CBrowserWidget::showVerseInCombo(unsigned int nVerse)
+{
+	// Note: Setting this doesn't navigate, only the user picking one does
+	ui.comboBkVrs->setCurrentIndex(ui.comboBkVrs->findData(qMax(nVerse, 1u)));
+}
+
+void CBrowserWidget::en_activatedVerseCombo(int index)
+{
+	if (m_bDoingUpdate || (index < 0)) return;
+
+	CRelIndex ndxTarget = m_ndxCurrent;
+	ndxTarget.setVerse(ui.comboBkVrs->itemData(index).toUInt());
+	ndxTarget.setWord(1);
+	gotoIndex(TPhraseTag(ndxTarget, 1));
 }
 
 void CBrowserWidget::setWord(const TPhraseTag &tag)

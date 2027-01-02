@@ -77,7 +77,7 @@ cmake_dependent_option(EMSCRIPTEN "Emscripen Build" OFF "NOT CONSOLE;NOT WASM" O
 cmake_dependent_option(VNC "VNC Build" OFF "NOT CONSOLE;NOT WASM;NOT EMSCRIPTEN" OFF)
 cmake_dependent_option(WEBCHANNEL "Enable WebChannel Support" ON "UNIX;NOT WASM;NOT EMSCRIPTEN;NOT VNC;NOT APPLE;NOT WIN32" OFF)
 cmake_dependent_option(LITEHTML "Use litehtml Renderer" ON "NOT CONSOLE" OFF)
-cmake_dependent_option(ELSSEARCH "Use ELSSearch" ON "NOT CONSOLE" OFF)
+cmake_dependent_option(ELSSEARCH "Use ELSSearch" OFF "NOT CONSOLE" OFF)
 # -------------------------------------
 option(OPTION_EXCEPTIONS_OFF "Disable Exception Processing" OFF)
 cmake_dependent_option(OPTION_BUILD_BIBLE_DATABASE "Enable Bible Database Building" ON "NOT CONSOLE;NOT WASM;NOT EMSCRIPTEN;NOT VNC;NOT ANDRIOD;NOT IOS" OFF)
@@ -110,7 +110,7 @@ option(USE_SEARCH_RESULTS_UPDATE_DELAY "Enable Search Results Update Delay" OFF)
 option(USE_MULTITHREADED_SEARCH_RESULTS "Enable Multithreaded Search Results Computation" ON)
 option(USE_MULTITHREADED_INVERT_LOGIC "Use Single-Threaded as Default when Multithreading Enabled" ON)
 option(USE_EXTENDED_REL_INDEXES "Use Extended RelIndexes" OFF)
-option(USE_GEMATRIA "Use Gematria Calculations" ON)
+option(USE_GEMATRIA "Use Gematria Calculations" OFF)
 cmake_dependent_option(USE_GEOMAP "Use Geo Map Support" OFF "NOT CONSOLE;NOT VNC;NOT WASM;NOT EMSCRIPTEN" OFF)
 # -------------------------------------
 option(ENABLE_TRANSLATIONS "Enable Translations" ON)

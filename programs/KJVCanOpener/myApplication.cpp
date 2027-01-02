@@ -104,6 +104,7 @@
 #include <QUrl>
 #include <QMessageBox>
 #include "AboutDlg.h"
+#include <QScreen>
 #include <QDesktopServices>
 #if QT_VERSION >= 0x060500
 #include <QStyleHints>
@@ -139,24 +140,7 @@ namespace {
 	// File-scoped constants
 	//////////////////////////////////////////////////////////////////////
 
-	const QString g_constrGitVersion = GIT_VERSION_STR;
-
 #ifndef IS_CONSOLE_APP
-
-#ifdef Q_OS_ANDROID
-//	const char *g_constrHelpDocFilename = "doc/KingJamesPureBibleSearch.pdf";
-const char *g_constrHelpDocFilename = "http://www.PureBibleSearch.com/manual/";
-#elif defined(Q_OS_IOS)
-const char *g_constrHelpDocFilename = "doc/KingJamesPureBibleSearch.pdf";
-#elif defined(Q_OS_OSX) || defined(Q_OS_MACX)
-const char *g_constrHelpDocFilename = "../SharedSupport/doc/KingJamesPureBibleSearch.pdf";
-#elif defined(EMSCRIPTEN)
-const char *g_constrHelpDocFilename = "http://cloud.dewtronics.com/KingJamesPureBibleSearch/KingJamesPureBibleSearch.pdf";
-#elif defined(VNCSERVER)
-//	const char *g_constrHelpDocFilename = "";
-#else
-const char *g_constrHelpDocFilename = "doc/KingJamesPureBibleSearch.pdf";
-#endif
 
 #ifndef VNCSERVER
 const char *g_constrPureBibleSearchURL = "http://www.PureBibleSearch.com/";
@@ -824,19 +808,12 @@ void CMyApplication::setSplashMessage(const QString &strMessage)
 	if (m_pSplash != nullptr) {
 		m_pSplash->clearMessage();
 		const QString strOffsetSpace = "";
-		QString strSpecialVersion;
-#if defined(KJVCanOpener_VERSION_SPECIALBUILD)
-		strSpecialVersion = QString(KJVCanOpener_VERSION_SPECIALBUILD);
-		if (!strSpecialVersion.isEmpty() && !g_constrGitVersion.isEmpty()) {
-			strSpecialVersion += "<br>\n" + strOffsetSpace + g_constrGitVersion;
-		}
-#endif
-		if (!strSpecialVersion.isEmpty()) strSpecialVersion = "<br>\n" + strOffsetSpace + strSpecialVersion;
+		const QString strVersion = "<br>\n" + strOffsetSpace + tr("Version %1", "AboutBox").arg(applicationVersion());
 		QString strStatus;
 		if (!strMessage.isEmpty()) strStatus += "<br>\n" + strOffsetSpace + strMessage;
 		m_pSplash->showMessage(QString("<html><body><table height=375 width=500><tr><td>&nbsp;</td></tr></table><div align=\"center\"><font size=+1 color=#000000><b>") +
 										strOffsetSpace + tr("Please Wait...", "Errors") +
-										strSpecialVersion +
+										strVersion +
 										strStatus +
 										QString("</b></font></div></body></html>"), Qt::AlignBottom | Qt::AlignLeft);
 		m_pSplash->repaint();
@@ -1016,6 +993,27 @@ void CMyApplication::restoreTTSSettings()
 
 // ============================================================================
 
+#ifndef IS_CONSOLE_APP
+static void fitDialogToScreen(QWidget *pDialog)
+{
+	const QScreen *pScreen = ((pDialog->parentWidget() != nullptr) ? pDialog->parentWidget()->screen() : pDialog->screen());
+	if (pScreen == nullptr) return;
+
+	const QRect rcScreen = pScreen->availableGeometry().adjusted(8, 36, -8, -8);		// Leaves room for the title bar and borders
+	pDialog->setMaximumSize(pDialog->maximumSize().boundedTo(rcScreen.size()));
+	QRect rcDialog(pDialog->pos(), pDialog->size().boundedTo(rcScreen.size()));
+	pDialog->resize(rcDialog.size());
+	if (pDialog->parentWidget() != nullptr) {
+		rcDialog.moveCenter(pDialog->parentWidget()->window()->geometry().center());
+	}
+	rcDialog.moveRight(qMin(rcDialog.right(), rcScreen.right()));
+	rcDialog.moveBottom(qMin(rcDialog.bottom(), rcScreen.bottom()));
+	rcDialog.moveLeft(qMax(rcDialog.left(), rcScreen.left()));
+	rcDialog.moveTop(qMax(rcDialog.top(), rcScreen.top()));
+	pDialog->move(rcDialog.topLeft());
+}
+#endif
+
 bool CMyApplication::notify(QObject *pReceiver, QEvent *pEvent)
 {
 #ifdef EMSCRIPTEN
@@ -1024,6 +1022,14 @@ bool CMyApplication::notify(QObject *pReceiver, QEvent *pEvent)
 	//		but they seem fairly beneign.  So just defaulting them here so we don't get
 	//		a recurrent debug log notification message:
 	if (pReceiver == nullptr) return true;
+#endif
+
+#ifndef IS_CONSOLE_APP
+	// Never let a dialog be larger than the screen it's on, or hang off the edge of it:
+	if ((pEvent->type() == QEvent::Show) && (pReceiver->isWidgetType())) {
+		QWidget *pDialog = static_cast<QWidget *>(pReceiver);
+		if (pDialog->windowType() == Qt::Dialog) fitDialogToScreen(pDialog);
+	}
 #endif
 
 #if !defined(NOT_USING_EXCEPTIONS) && defined(QT_DEBUG)
@@ -2097,24 +2103,10 @@ int CMyApplication::confirmFollowLink()
 								 QMessageBox::No);
 }
 
-void CMyApplication::showHelpManual()
+void CMyApplication::showHelpPage()
 {
-#if defined(EMSCRIPTEN)
-	QDesktopServices::openUrl(QUrl(g_constrHelpDocFilename));
-#elif defined(VNCSERVER)
-#elif defined(Q_OS_ANDROID)
-	if (confirmFollowLink() == QMessageBox::Yes) {
-		QDesktopServices::openUrl(QUrl(g_constrHelpDocFilename));
-	}
-#else
-	QFileInfo fiHelpDoc(initialAppDirPath(), g_constrHelpDocFilename);
-	if ((!fiHelpDoc.exists()) || (!QDesktopServices::openUrl(QUrl::fromLocalFile(fiHelpDoc.absoluteFilePath())))) {
-		displayWarning(activeWindow(), applicationName(), tr("Unable to open the PureBibleSearch User Manual.\n"
-											   "Verify that you have a PDF Viewer, such as Adobe Acrobat, installed.\n"
-											   "And check installation of the PureBibleSearch User Manual at:\n\n"
-											   "%1", "Errors").arg(QDir::toNativeSeparators(fiHelpDoc.absoluteFilePath())));
-	}
-#endif
+	CHelpDlg dlg(activeWindow());
+	dlg.exec();
 }
 
 void CMyApplication::showHelpAbout()

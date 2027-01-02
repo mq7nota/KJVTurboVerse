@@ -241,7 +241,7 @@ public slots:
 
 	int confirmFollowLink();					// Returns either QMessageBox::Yes or QMessageBox::No
 
-	void showHelpManual();
+	void showHelpPage();
 	void showHelpAbout();
 	void gotoPureBibleSearchDotCom();
 #endif

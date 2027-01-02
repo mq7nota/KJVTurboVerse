@@ -393,6 +393,7 @@ private slots:
 	void en_changedSearchPhraseActivationDelay(int nValue);
 	void en_changedAutoCompleterActivationDelay(int nValue);
 	void en_changedInitialNumberOfSearchPhrases(int nValue);
+	void en_changedReopenLastSearch(bool bReopenLastSearch);
 	void en_changedHideMatchingPhrasesLists(bool bHideMatchingPhrasesLists);
 	void en_changedAutoExpandSearchResultsTree(bool bAutoExpandSearchResultsTree);
 	void en_changedHideNotFoundInStatistics(bool bHideNotFoundInStatistics);
@@ -628,7 +629,6 @@ enum CONFIGURATION_PAGE_SELECTION_ENUM {
 #if !defined(EMSCRIPTEN) && !defined(VNCSERVER)
 	CPSE_USER_NOTES_DATABASE,
 #endif
-	CPSE_BIBLE_DATABASE,
 #if defined(USING_DICTIONARIES)
 	CPSE_DICT_DATABASE,
 #endif
@@ -660,7 +660,6 @@ private:
 #if !defined(EMSCRIPTEN) && !defined(VNCSERVER)
 	CConfigUserNotesDatabase *m_pUserNotesDatabaseConfig;
 #endif
-	CConfigBibleDatabase *m_pBibleDatabaseConfig;
 #if defined(USING_DICTIONARIES)
 	CConfigDictDatabase *m_pDictDatabaseConfig;
 #endif

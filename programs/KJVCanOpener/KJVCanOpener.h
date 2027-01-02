@@ -146,7 +146,6 @@ protected:
 
 signals:
 	void changedSearchResults();
-	void canShowDetails(bool bHaveDetails);
 	void canShowGematria(bool bHaveGematria);
 	void windowActivated(CKJVCanOpener *pCanOpener);
 	void canCloseChanged(CKJVCanOpener *pCanOpener, bool bCanClose);
@@ -187,7 +186,6 @@ protected slots:
 
 	void en_closingSearchPhrase(CSearchPhraseEdit *pSearchPhrase);
 	void en_phraseChanged(CSearchPhraseEdit *pSearchPhrase);
-	void en_copySearchPhraseSummary();
 	void en_triggeredSearchWithinGotoIndex(const CRelIndex &relIndex);
 	void en_changedSearchSpec(const CSearchResultsData &searchResultsData);
 
@@ -215,13 +213,12 @@ protected slots:
 	void en_SearchResultActivated(const QModelIndex &index);		// Enter or double-click activated
 
 	void en_PassageNavigatorTriggered();
-	void en_gotoRandomPassage();
 
 	void en_userNoteEditorTriggered();
 	void en_crossRefsEditorTriggered();
 
-	void en_viewDetails();
-	void setDetailsEnable();
+	void en_copyVerse();
+	void setCopyVerseEnable();
 
 	void en_viewGematria();
 	void setGematriaEnable();
@@ -235,7 +232,6 @@ protected slots:
 	void en_LaunchCopyOptionsConfig();
 	void en_LaunchTextColorAndFontsConfig();
 	void en_LaunchNotesFileSettingsConfig();
-	void en_LaunchBibleDatabaseConfig();
 	void en_LaunchDictDatabaseConfig();
 	void en_LaunchLocaleSettingsConfig();
 	void en_LaunchTTSOptionsConfig();
@@ -277,7 +273,7 @@ private:
 	QAction *m_pActionShowMissingLeafs;			// Toggle action for tree modes to show missing leafs
 	QAction *m_pActionExpandAll;	// View menu Expand All
 	QAction *m_pActionCollapseAll;	// View menu Collapse All
-	QAction *m_pActionViewDetails;	// View Details
+	QAction *m_pActionCopyVerse = nullptr;	// Copy Verse toolbar button
 #ifdef USE_GEMATRIA
 	QAction *m_pActionViewGematria;	// View Gematria
 #endif

@@ -65,7 +65,8 @@ add_custom_target(git_version_target
 	VERBATIM
 )
 
-project(KJPBS VERSION 4.0.0 DESCRIPTION "KJPBS" LANGUAGES ${LANGUAGES})
+set(TURBOVERSE_VERSION "1.2" CACHE STRING "Version number shown in the program")
+project(KJPBS VERSION ${TURBOVERSE_VERSION} DESCRIPTION "KJPBS" LANGUAGES ${LANGUAGES})
 project_genver(HEADER_FILE
 	DEFINES
 		LEGAL_COPYRIGHT="Copyright\(c\)2012-2025 Donna Whisnant, a.k.a. Dewtronics"

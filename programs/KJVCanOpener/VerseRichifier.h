@@ -82,7 +82,7 @@ public:
 			m_strTransChangeAddedBegin("<i>"),
 			m_strTransChangeAddedEnd("</i>"),
 			m_strWordsOfJesusBegin("<font color=\"red\">"),
-			m_strWordsOfJesusEnd("</font> "),
+			m_strWordsOfJesusEnd("</font>"),
 //			m_strDivineNameBegin("<b>"),
 //			m_strDivineNameEnd("</b>")
 			m_strDivineNameBegin("<font size=\"-1\">"),
@@ -136,7 +136,7 @@ public:
 	void setWordsOfJesusTagsByColor(const QColor &color)
 	{
 		if (color.isValid()) {
-			setWordsOfJesusTags(QString("<font color=\"%1\">").arg(color.name()), "</font> ");
+			setWordsOfJesusTags(QString("<font color=\"%1\">").arg(color.name()), "</font>");
 		} else {
 			setWordsOfJesusTags(QString(), QString());
 		}

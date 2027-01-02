@@ -129,6 +129,18 @@ public:
 	inline TPhraseTagList &GetScopedPhraseTagSearchResultsNonConst() const { return m_lstScopedPhraseTagResults; }			// Non-const version used by VerseListModel for setting
 	inline void ClearScopedPhraseTagSearchResults() const { m_lstScopedPhraseTagResults.clear(); }
 	inline int GetNumberOfMatchesWithin() const { return m_lstWithinPhraseTagResults.size(); }
+	int GetNumberOfVersesWithin() const					// Number of verses, in the selected books, having this phrase (by itself)
+	{
+		int nVerses = 0;
+		uint32_t nLastVerse = 0;
+		for (const TPhraseTag &tag : m_lstWithinPhraseTagResults) {		// Note: These are in Bible order
+			const CRelIndex &ndx = tag.relIndex();
+			uint32_t nVerse = CRelIndex(ndx.book(), ndx.chapter(), ndx.verse(), 0).index();
+			if ((nVerses == 0) || (nVerse != nLastVerse)) ++nVerses;
+			nLastVerse = nVerse;
+		}
+		return nVerses;
+	}
 	inline const TPhraseTagList &GetWithinPhraseTagSearchResults() const { return m_lstWithinPhraseTagResults; }			// Returned as reference so we don't have to keep copying
 	inline TPhraseTagList &GetWithinPhraseTagSearchResultsNonConst() const { return m_lstWithinPhraseTagResults; }			// Non-const version used by VerseListModel for setting
 	inline void ClearWithinPhraseTagSearchResults() const { m_lstWithinPhraseTagResults.clear(); }

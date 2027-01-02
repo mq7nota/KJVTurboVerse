@@ -82,10 +82,10 @@
            <item row="0" column="0" colspan="3">
             <widget class="QLabel" name="lblOccurrenceCount">
              <property name="toolTip">
-              <string>Number of times this Phrase was found</string>
+              <string>How many verses have this, in the books you're searching</string>
              </property>
              <property name="text">
-              <string>Tally: 000000</string>
+              <string>In 00,000 verses</string>
              </property>
             </widget>
            </item>

@@ -123,6 +123,7 @@ public:
 	int searchActivationDelay() const { return m_pPersistentSettingData->m_nSearchActivationDelay; }
 	int autoCompleterActivationDelay() const { return m_pPersistentSettingData->m_nAutoCompleterActivationDelay; }
 	int initialNumberOfSearchPhrases() const { return m_pPersistentSettingData->m_nInitialNumberOfSearchPhrases; }
+	bool reopenLastSearch() const { return m_pPersistentSettingData->m_bReopenLastSearch; }
 	bool hideMatchingPhrasesLists() const { return m_pPersistentSettingData->m_bHideMatchingPhrasesLists; }
 	bool autoExpandSearchResultsTree() const { return m_pPersistentSettingData->m_bAutoExpandSearchResultsTree; }
 	bool hideNotFoundInStatistcs() const { return m_pPersistentSettingData->m_bHideNotFoundInStatistics; }
@@ -296,6 +297,7 @@ public slots:
 	void setSearchActivationDelay(int nDelay);
 	void setAutoCompleterActivationDelay(int nDelay);
 	void setInitialNumberOfSearchPhrases(int nInitialNumberOfSearchPhrases);
+	void setReopenLastSearch(bool bReopenLastSearch) { m_pPersistentSettingData->m_bReopenLastSearch = bReopenLastSearch; }
 	void setHideMatchingPhrasesLists(bool bHideMatchingPhrasesLists);
 	void setAutoExpandSearchResultsTree(bool bAutoExpandSearchResultsTree);
 	void setHideNotFoundInStatistics(bool bHideNotFoundInStatistics);
@@ -387,6 +389,7 @@ private:
 		int m_nSearchActivationDelay;					// Search Delay to set on all Search Phrases
 		int m_nAutoCompleterActivationDelay;			// Auto Completer Popup Activation Delay for the Search Phrases
 		int m_nInitialNumberOfSearchPhrases;			// Number of Search Phrases to create to opening a new Search Window
+		bool m_bReopenLastSearch = true;				// True to start with the search from last time, False to start empty
 		bool m_bHideMatchingPhrasesLists;				// True if user elected to hide the Search Phrase droplists/trees
 		bool m_bAutoExpandSearchResultsTree;			// True to auto-expand Search Results Tree on Search
 		bool m_bHideNotFoundInStatistics;				// True if user elected to hide the displaying of "Not Found In" statistics in the Search Results

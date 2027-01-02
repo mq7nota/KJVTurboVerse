@@ -23,6 +23,8 @@
 
 #include "VerseListModel.h"
 
+#include <QSet>
+
 #include "ReportError.h"
 #include "ScriptureDocument.h"
 #include "ParseSymbols.h"
@@ -3001,8 +3003,7 @@ void CSearchResultsProcess::buildScopedResultsFromParsedPhrases()
 	QList<CRelIndex> lstScopedRefs;
 	QList<bool> lstNeedScope;
 	int nNumPhrases = m_lstParsedPhrasesIncl.size();
-	QList< QList<TPhraseTagList::const_iterator> > lstlstItrExclNext;		// List of List Exclusion Next Iterators so we can check for intersection without comparing the whole list (inner list is exclusions, outer list is inclusions)
-	QList<bool> lstHitExclusion;
+	QList<TPhraseTagList> lstMatches;			// Matches for each phrase with those in excluded verses (or chapters, etc) removed
 	int nNumExcludedPhrases = m_lstParsedPhrasesExcl.size();
 
 	// Note: We'll still build the "within" results even for excluded phrases.
@@ -3011,30 +3012,45 @@ void CSearchResultsProcess::buildScopedResultsFromParsedPhrases()
 		buildWithinResultsInParsedPhrase(m_lstParsedPhrasesExcl.at(ndx));
 	}
 
+	// Excluding a phrase means "does not contain".  So find every verse (or chapter, etc, per the
+	//		search scope) having an excluded phrase, and ignore all matches that are in any of them:
+	QSet<uint32_t> setExcludedScopes;
+	for (int ndx=0; ndx<nNumExcludedPhrases; ++ndx) {
+		for (const TPhraseTag &tag : m_lstParsedPhrasesExcl.at(ndx)->GetWithinPhraseTagSearchResults()) {
+			setExcludedScopes.insert(exclusionScope(tag.relIndex()));
+			if (tag.count() > 1) {			// The phrase could run into the next verse
+				setExcludedScopes.insert(exclusionScope(m_pBibleDatabase->DenormalizeIndex(
+											m_pBibleDatabase->NormalizeIndex(tag.relIndex()) + tag.count() - 1)));
+			}
+		}
+	}
+
 	lstItrStart.reserve(nNumPhrases);
 	lstItrEnd.reserve(nNumPhrases);
 	lstScopedRefs.reserve(nNumPhrases);
 	lstNeedScope.reserve(nNumPhrases);
-	lstlstItrExclNext.reserve(nNumPhrases);
-	lstHitExclusion.reserve(nNumPhrases);
+
+	for (int ndx=0; ndx<nNumPhrases; ++ndx) {
+		buildWithinResultsInParsedPhrase(m_lstParsedPhrasesIncl.at(ndx));
+		lstMatches.append(m_lstParsedPhrasesIncl.at(ndx)->GetWithinPhraseTagSearchResults());
+		if (!setExcludedScopes.isEmpty()) {
+			TPhraseTagList lstKeep;
+			for (const TPhraseTag &tag : lstMatches.at(ndx)) {
+				if (!setExcludedScopes.contains(exclusionScope(tag.relIndex()))) lstKeep.append(tag);
+			}
+			lstMatches[ndx] = lstKeep;
+		}
+	}
+	const QList<TPhraseTagList> &lstMatchesConst = lstMatches;		// Const so iterators stay valid
 
 	// Fetch results from all phrases and build a list of lists, denormalizing entries, and
 	//		setting the phrase size details:
 	for (int ndx=0; ndx<nNumPhrases; ++ndx) {
-		buildWithinResultsInParsedPhrase(m_lstParsedPhrasesIncl.at(ndx));
-		const TPhraseTagList &lstSearchResultsPhraseTags = m_lstParsedPhrasesIncl.at(ndx)->GetWithinPhraseTagSearchResults();
+		const TPhraseTagList &lstSearchResultsPhraseTags = lstMatchesConst.at(ndx);
 		lstItrStart.append(lstSearchResultsPhraseTags.constBegin());
 		lstItrEnd.append(lstSearchResultsPhraseTags.constBegin());
 		lstScopedRefs.append(CRelIndex());
 		lstNeedScope.append(true);
-		QList<TPhraseTagList::const_iterator> lstItrExclNext;
-		lstItrExclNext.reserve(nNumExcludedPhrases);
-		for (int ndxExclusion=0; ndxExclusion<nNumExcludedPhrases; ++ndxExclusion) {
-			const TPhraseTagList &lstExcludedSearchResultsPhraseTags = m_lstParsedPhrasesExcl.at(ndxExclusion)->GetWithinPhraseTagSearchResults();
-			lstItrExclNext.append(lstExcludedSearchResultsPhraseTags.constBegin());
-		}
-		lstlstItrExclNext.append(lstItrExclNext);
-		lstHitExclusion.append(false);
 	}
 
 	// Now, we'll go through our lists and compress the results to the scope specified
@@ -3048,20 +3064,12 @@ void CSearchResultsProcess::buildScopedResultsFromParsedPhrases()
 		uint32_t nMaxScope = 0;
 		bool bDoneAll = true;
 		for (int ndx=0; ndx<nNumPhrases; ++ndx) {
-			const CParsedPhrase *phrase = m_lstParsedPhrasesIncl.at(ndx);
-			const TPhraseTagList &lstSearchResultsPhraseTags = phrase->GetWithinPhraseTagSearchResults();
-			QList<TPhraseTagList::const_iterator> &lstItrExclNext = lstlstItrExclNext[ndx];
+			const TPhraseTagList &lstSearchResultsPhraseTags = lstMatchesConst.at(ndx);
 			if (!lstNeedScope[ndx]) {
 				nMaxScope = qMax(nMaxScope, lstScopedRefs[ndx].index());
 				continue;		// Only find next scope for a phrase if we need it
 			}
 			lstItrStart[ndx] = lstItrEnd[ndx];		// Begin at the last ending position
-
-			// Go until we find one that isn't excluded:
-			while ((lstItrStart[ndx] != lstSearchResultsPhraseTags.constEnd()) &&
-				   (checkExclusion(lstItrExclNext, *lstItrStart[ndx]))) {
-				++lstItrStart[ndx];
-			}
 
 			if (lstItrStart[ndx] == lstSearchResultsPhraseTags.constEnd()) {
 				if (m_SearchCriteria.searchScopeMode() != CSearchCriteria::SSME_UNSCOPED) {
@@ -3073,26 +3081,18 @@ void CSearchResultsProcess::buildScopedResultsFromParsedPhrases()
 				bDoneAll = false;
 			}
 
-			lstHitExclusion[ndx] = false;
 			if (lstItrStart[ndx] != lstSearchResultsPhraseTags.constEnd()) {
 				lstScopedRefs[ndx] = ScopeIndex(lstItrStart[ndx]->relIndex());
 				for (lstItrEnd[ndx] = lstItrStart[ndx]+1; lstItrEnd[ndx] != lstSearchResultsPhraseTags.constEnd(); ++lstItrEnd[ndx]) {
 					CRelIndex ndxScopedTemp = ScopeIndex(lstItrEnd[ndx]->relIndex());
 					if (lstScopedRefs[ndx].index() != ndxScopedTemp.index()) break;
-
-					// Check for exclusion, but don't advance and count exclusions as we'll need to do
-					//		that when we come back through the loop via our start index:
-					if (checkExclusion(lstItrExclNext, *lstItrEnd[ndx], true)) {
-						lstHitExclusion[ndx] = true;
-						break;
-					}
 				}
 			} else {
 				lstScopedRefs[ndx] = ScopeIndex(CRelIndex(1, 0, 0, 0));
 				lstItrEnd[ndx] = lstSearchResultsPhraseTags.constEnd();
 			}
 			// Here lstItrEnd will be one more than the number of matching, either the next index
-			//		off the end of the array, an exclusion, or the first non-matching entry.  So the scoped
+			//		off the end of the array, or the first non-matching entry.  So the scoped
 			//		area is from lstItrStart to lstItrEnd-1.
 			nMaxScope = qMax(nMaxScope, lstScopedRefs[ndx].index());
 			lstNeedScope[ndx] = false;
@@ -3112,13 +3112,11 @@ void CSearchResultsProcess::buildScopedResultsFromParsedPhrases()
 		//	new scope (they weren't matches).  Then loop back until we've either pushed all
 		//	results or run out of matches.
 		bool bMatch = true;
-		bool bHitExclusion = false;
 		for (int ndx=0; ndx<nNumPhrases; ++ndx) {
 			if (lstScopedRefs[ndx].index() != nMaxScope) {
 				lstNeedScope[ndx] = true;
 				bMatch = false;
 			}
-			if (lstHitExclusion[ndx]) bHitExclusion = true;
 		}
 		if (bMatch) {
 			// We got a match, so push results to output and flag for new scopes:
@@ -3135,18 +3133,7 @@ void CSearchResultsProcess::buildScopedResultsFromParsedPhrases()
 						m_pMapVersesIncl->insert(ndxNextRelative, CVerseListItem(TVerseIndex(ndxNextRelative, VLMRTE_SEARCH_RESULTS), m_pBibleDatabase, *itr));
 					}
 				}
-				if (!bHitExclusion) {
-					lstNeedScope[ndx] = true;
-				} else {
-					// If we hit an exclusion on one list, the others don't need to move to next
-					//		scope, only the one we hit the exclusion on:
-					if (!lstHitExclusion[ndx]) {
-						lstNeedScope[ndx] = false;
-						lstItrStart[ndx] = lstItrEnd[ndx];		// But we've already consumed the search results (don't keep them or we'll get an extra copy)
-					} else {
-						lstNeedScope[ndx] = true;
-					}
-				}
+				lstNeedScope[ndx] = true;
 			}
 		}
 	}
@@ -3159,42 +3146,14 @@ void CSearchResultsProcess::buildScopedResultsFromParsedPhrases()
 	}
 }
 
-bool CSearchResultsProcess::checkExclusion(QList<TPhraseTagList::const_iterator> &lstItrExclNext, const TPhraseTag &tag, bool bPreserveLastItr)
+uint32_t CSearchResultsProcess::exclusionScope(const CRelIndex &index)
 {
-	bool bExclude = false;
-
-	TTagBoundsPair tbpTag(tag, m_pBibleDatabase.data());
-
-	for (int ndx=0; ndx<lstItrExclNext.size(); ++ndx) {
-		// If inclusion tag is less than exclusion target, it can't possibly be completely contained in exclusion:
-		while ((lstItrExclNext.at(ndx) != m_lstParsedPhrasesExcl.at(ndx)->GetWithinPhraseTagSearchResults().constEnd()) &&
-			   (tbpTag.lo() >= m_pBibleDatabase->NormalizeIndex(lstItrExclNext.at(ndx)->relIndex()))) {
-			if (lstItrExclNext.at(ndx)->bounds(m_pBibleDatabase.data()).completelyContains(tbpTag)) {
-				bExclude = true;
-				if (!bPreserveLastItr) {
-					m_lstParsedPhrasesExcl.at(ndx)->GetScopedPhraseTagSearchResultsNonConst().append(tag);
-				} else {
-					break;		// Don't increment last index when we're preserving so we can use it again in Start logic
-				}
-
-			}
-			++lstItrExclNext[ndx];
-		}
+	if ((m_SearchCriteria.searchScopeMode() == CSearchCriteria::SSME_UNSCOPED) ||
+		(m_SearchCriteria.searchScopeMode() == CSearchCriteria::SSME_WHOLE_BIBLE)) {
+		// There's no smaller scope than everything here, so go by verse:
+		return CRelIndex(index.book(), index.chapter(), index.verse(), 0).index();
 	}
-
-	if (bExclude && !bPreserveLastItr) {
-		CRelIndex ndxNextRelative = tag.relIndex();
-		ndxNextRelative.setWord(1);
-		// Note: The tag has already been added to the ScopedPhraseTags above in the
-		//			check for intersection.
-		if (m_pMapVersesExcl->contains(ndxNextRelative)) {
-			(*m_pMapVersesExcl)[ndxNextRelative].addPhraseTag(tag);
-		} else {
-			m_pMapVersesExcl->insert(ndxNextRelative, CVerseListItem(TVerseIndex(ndxNextRelative, VLMRTE_SEARCH_RESULTS_EXCLUDED), m_pBibleDatabase, tag));
-		}
-	}
-
-	return bExclude;
+	return ScopeIndex(index).index();
 }
 
 void CSearchResultsProcess::buildWithinResultsInParsedPhrase(const CParsedPhrase *pParsedPhrase) const
@@ -3261,6 +3220,8 @@ CRelIndex CSearchResultsProcess::ScopeIndex(const CRelIndex &index)
 
 QString CSearchResultsSummary::summaryDisplayText(CBibleDatabasePtr pBibleDatabase, bool bExcluded, bool bWebChannelHTML) const
 {
+	Q_UNUSED(bWebChannelHTML);
+
 	QString strResults;
 
 	// TODO : Fix Translation Contexts Here...
@@ -3268,33 +3229,15 @@ QString CSearchResultsSummary::summaryDisplayText(CBibleDatabasePtr pBibleDataba
 	// ------------------------------------------------------------------------
 
 	if (!bExcluded) {
-		strResults += CSearchResults::tr("Found %n Occurrence(s)", "Statistics", m_nSearchOccurrences) + "\n";
-		strResults += "    " + CSearchResults::tr("in %n Verse(s)", "Statistics", m_nSearchVerses) +
-						" " + CSearchResults::tr("in %n Chapter(s)", "Statistics", m_nSearchChapters) +
-						" " + CSearchResults::tr("in %n Book(s)", "Statistics", m_nSearchBooks);
-		if (m_SearchCriteria.withinIsEntireBible(pBibleDatabase, true)) {
-			if (!CPersistentSettings::instance()->hideNotFoundInStatistcs()) {
-				if (m_nSearchOccurrences > 0) {
-					if (bWebChannelHTML) {
-						QString strSearchWithinDescription = m_SearchCriteria.searchWithinDescription(pBibleDatabase);
-						if (!strSearchWithinDescription.isEmpty()) {
-							strResults += " " + CSearchResults::tr("within", "Statistics") + " " + strSearchWithinDescription;
-						}
-						strResults += "<br />\n<br /><span style=\"text-align: center;\">\n";
-						strResults += CSearchResults::tr("Not found at all", "Statistics");
-						strResults += " " + CSearchResults::tr("in %n Verse(s)", "Statistics", pBibleDatabase->bibleEntry().m_nNumVrs - m_nSearchVerses) +
-										" " + CSearchResults::tr("in %n Chapter(s)", "Statistics", pBibleDatabase->bibleEntry().m_nNumChp - m_nSearchChapters) +
-										" " + CSearchResults::tr("in %n Book(s)", "Statistics", pBibleDatabase->bibleEntry().m_nNumBk - m_nSearchBooks);
-						strResults += "<br /></span>\n";
-					} else {
-						strResults += "\n";
-						strResults += "    " + CSearchResults::tr("Not found at all in %n Verse(s) of the Bible", "Statistics", pBibleDatabase->bibleEntry().m_nNumVrs - m_nSearchVerses) + "\n";
-						strResults += "    " + CSearchResults::tr("Not found at all in %n Chapter(s) of the Bible", "Statistics", pBibleDatabase->bibleEntry().m_nNumChp - m_nSearchChapters) + "\n";
-						strResults += "    " + CSearchResults::tr("Not found at all in %n Book(s) of the Bible", "Statistics", pBibleDatabase->bibleEntry().m_nNumBk - m_nSearchBooks);
-					}
-				}
-			}
+		if (numTotalSearchPhrases() == 0) return QString();
+		if (m_nSearchVerses == 0) {
+			strResults += CSearchResults::tr("No verses found", "Statistics");
+		} else if (m_nSearchVerses == 1) {
+			strResults += CSearchResults::tr("1 verse found", "Statistics");
 		} else {
+			strResults += CSearchResults::tr("%L1 verses found", "Statistics").arg(m_nSearchVerses);
+		}
+		if (!m_SearchCriteria.withinIsEntireBible(pBibleDatabase, true)) {
 			QString strSearchWithinDescription = m_SearchCriteria.searchWithinDescription(pBibleDatabase);
 			if (!strSearchWithinDescription.isEmpty()) {
 				strResults += " " + CSearchResults::tr("within", "Statistics") + " " + strSearchWithinDescription;

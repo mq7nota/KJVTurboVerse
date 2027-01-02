@@ -483,7 +483,7 @@ public:
 	void buildScopedResultsFromParsedPhrases();
 
 protected:
-	bool checkExclusion(QList<TPhraseTagList::const_iterator> &lstItrExclNext, const TPhraseTag &tag, bool bPreserveLastItr = false);			// Finds next possible intersection of the specified tag in the m_searchResultsExcluded indexed with the list of iterators
+	uint32_t exclusionScope(const CRelIndex &index);		// Returns the index of the verse (or chapter, etc, per the search scope) that an excluded phrase rules out
 	void buildWithinResultsInParsedPhrase(const CParsedPhrase *pParsedPhrase) const;
 	CRelIndex ScopeIndex(const CRelIndex &index);
 

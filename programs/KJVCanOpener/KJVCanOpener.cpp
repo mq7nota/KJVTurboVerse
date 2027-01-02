@@ -146,6 +146,7 @@ namespace {
 	const QString constrSearchPhraseCompleterFilterModeKey("SearchPhraseCompleterFilterMode");
 	const QString constrInitialNumberOfSearchPhrasesKey("InitialNumberOfSearchPhrases");
 	const QString constrHideMatchingPhrasesListsKey("HideMatchingPhrasesLists");
+	const QString constrReopenLastSearchKey("ReopenLastSearch");
 
 	// Search Results View:
 	const QString constrSearchResultsViewGroup("SearchResultsView");
@@ -262,7 +263,6 @@ CKJVCanOpener::CKJVCanOpener(CBibleDatabasePtr pBibleDatabase, QWidget *parent) 
 	m_pActionShowMissingLeafs(nullptr),
 	m_pActionExpandAll(nullptr),
 	m_pActionCollapseAll(nullptr),
-	m_pActionViewDetails(nullptr),
 #ifdef USE_GEMATRIA
 	m_pActionViewGematria(nullptr),
 #endif
@@ -588,14 +588,6 @@ CKJVCanOpener::CKJVCanOpener(CBibleDatabasePtr pBibleDatabase, QWidget *parent) 
 	pAction->setChecked(nViewMode == CVerseListModel::VVME_SEARCH_RESULTS);
 	m_pSearchResultWidget->getLocalEditMenu()->insertAction(m_pSearchResultWidget->getLocalEditMenuInsertionPoint(), pAction);
 
-	pAction = m_pActionGroupViewMode->addAction(tr("View E&xcluded Search Results", "MainMenu"));
-	m_pViewMenu->addAction(pAction);
-	pAction->setData(CVerseListModel::VVME_SEARCH_RESULTS_EXCLUDED);
-	pAction->setStatusTip(tr("View Excluded Search Results from Search Phrases", "MainMenu"));
-	pAction->setCheckable(true);
-	pAction->setChecked(nViewMode == CVerseListModel::VVME_SEARCH_RESULTS_EXCLUDED);
-	m_pSearchResultWidget->getLocalEditMenu()->insertAction(m_pSearchResultWidget->getLocalEditMenuInsertionPoint(), pAction);
-
 #if !defined(EMSCRIPTEN) && !defined(VNCSERVER) && !defined(IS_CONSOLE_APP)
 	pAction = m_pActionGroupViewMode->addAction(tr("View &Highlighters", "MainMenu"));
 	m_pViewMenu->addAction(pAction);
@@ -727,13 +719,6 @@ CKJVCanOpener::CKJVCanOpener(CBibleDatabasePtr pBibleDatabase, QWidget *parent) 
 	m_pViewMenu->addSeparator();
 	m_pSearchResultWidget->getLocalEditMenu()->addSeparator();			// Put details at the end
 
-	m_pActionViewDetails = m_pViewMenu->addAction(QIcon(":/res/Windows-View-Detail-icon-48.png"), tr("View &Details...", "MainMenu"), this, SLOT(en_viewDetails()));
-	m_pActionViewDetails->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_D));
-	m_pActionViewDetails->setStatusTip(tr("View Passage Details", "MainMenu"));
-	m_pActionViewDetails->setEnabled(false);
-	connect(this, SIGNAL(canShowDetails(bool)), m_pActionViewDetails, SLOT(setEnabled(bool)));
-	m_pSearchResultWidget->getLocalEditMenu()->addAction(m_pActionViewDetails);
-
 #ifdef USE_GEMATRIA
 	if (TBibleDatabaseList::useGematria()) {
 		m_pActionViewGematria = m_pViewMenu->addAction(QIcon(":/res/Gematria-icon-2.jpg"), tr("View &Gematria...", "MainMenu"), this, SLOT(en_viewGematria()));
@@ -841,24 +826,19 @@ CKJVCanOpener::CKJVCanOpener(CBibleDatabasePtr pBibleDatabase, QWidget *parent) 
 	connect(m_pActionJump, SIGNAL(triggered()), this, SLOT(en_PassageNavigatorTriggered()));
 	pNavMenu->addAction(m_pActionJump);
 
-//	pAction = pNavMenu->addAction(QIcon(":/res/Games-icon-dice-128.png"), tr("Goto Ran&dom Passage", "MainMenu"));
-	pAction = pNavMenu->addAction(QIcon(":/res/random_128.png"), tr("Goto Ran&dom Passage", "MainMenu"));
-	pAction->setStatusTip(tr("Goto a Random Bible Passage", "MainMenu"));
-	pAction->setToolTip(tr("Goto Random Passage", "MainMenu"));
 	ui.browserNavigationToolBar->addAction(pActionBibleBeginning);
-	connect(pAction, SIGNAL(triggered()), this, SLOT(en_gotoRandomPassage()));
 
 	ui.browserNavigationToolBar->addSeparator();
-	ui.browserNavigationToolBar->addAction(m_pActionViewDetails);
 
-	// This doesn't have the Ctrl+V shortcut itself, because that has to remain as paste when in the Search Phrase editors:
-	pAction = new QAction(QIcon(":/res/copy_verses_128.png"), tr("Copy as Verses", "MainMenu"), this);
-	pAction->setStatusTip(tr("Copy selected passage browser text as Formatted Verses to the clipboard", "MainMenu"));
-	pAction->setToolTip(tr("Copy as Verses", "MainMenu") + QString(" (%1)").arg(QKeySequence(Qt::CTRL | Qt::Key_V).toString(QKeySequence::NativeText)));
-	pAction->setEnabled(m_pBrowserWidget->copyVersesAction()->isEnabled());
-	connect(m_pBrowserWidget, SIGNAL(copyVersesAvailable(bool)), pAction, SLOT(setEnabled(bool)));
-	connect(pAction, &QAction::triggered, this, [this]() { m_pBrowserWidget->copyVersesAction()->trigger(); });
-	ui.browserNavigationToolBar->addAction(pAction);
+	// This doesn't have the Ctrl+C shortcut itself, because that has to remain a normal copy when in the Search Phrase editors:
+	m_pActionCopyVerse = new QAction(QIcon(":/res/copy_verses_128.png"), tr("Copy Verse", "MainMenu"), this);
+	m_pActionCopyVerse->setStatusTip(tr("Copy the whole verse (or verses) with the reference", "MainMenu"));
+	m_pActionCopyVerse->setToolTip(tr("Copy Verse", "MainMenu") + QString(" (%1)").arg(QKeySequence(Qt::CTRL | Qt::Key_C).toString(QKeySequence::NativeText)));
+	connect(m_pBrowserWidget->copyVersesAction(), SIGNAL(changed()), this, SLOT(setCopyVerseEnable()));
+	connect(m_pSearchResultWidget->copyVersesAction(), SIGNAL(changed()), this, SLOT(setCopyVerseEnable()));
+	connect(m_pActionCopyVerse, SIGNAL(triggered()), this, SLOT(en_copyVerse()));
+	setCopyVerseEnable();
+	ui.browserNavigationToolBar->addAction(m_pActionCopyVerse);
 #ifdef USE_GEMATRIA
 	if (TBibleDatabaseList::useGematria()) {
 		ui.browserNavigationToolBar->addAction(m_pActionViewGematria);
@@ -893,11 +873,6 @@ CKJVCanOpener::CKJVCanOpener(CBibleDatabasePtr pBibleDatabase, QWidget *parent) 
 	addAction(pAction);
 	connect(pAction, SIGNAL(triggered()), this, SLOT(en_LaunchNotesFileSettingsConfig()));
 #endif
-
-	pAction = new QAction(this);
-	pAction->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_F5));
-	addAction(pAction);
-	connect(pAction, SIGNAL(triggered()), this, SLOT(en_LaunchBibleDatabaseConfig()));
 
 #if defined(USING_DICTIONARIES)
 	pAction = new QAction(this);
@@ -983,7 +958,6 @@ CKJVCanOpener::CKJVCanOpener(CBibleDatabasePtr pBibleDatabase, QWidget *parent) 
 
 	connect(m_pSearchSpecWidget, SIGNAL(closingSearchPhrase(CSearchPhraseEdit*)), this, SLOT(en_closingSearchPhrase(CSearchPhraseEdit*)));
 	connect(m_pSearchSpecWidget, SIGNAL(phraseChanged(CSearchPhraseEdit*)), this, SLOT(en_phraseChanged(CSearchPhraseEdit*)));
-	connect(m_pSearchSpecWidget, SIGNAL(copySearchPhraseSummary()), this, SLOT(en_copySearchPhraseSummary()));
 	connect(m_pSearchSpecWidget, SIGNAL(triggeredSearchWithinGotoIndex(CRelIndex)), this, SLOT(en_triggeredSearchWithinGotoIndex(CRelIndex)));
 
 	// -------------------- Search Spec:
@@ -994,7 +968,7 @@ CKJVCanOpener::CKJVCanOpener(CBibleDatabasePtr pBibleDatabase, QWidget *parent) 
 
 	connect(m_pSearchResultWidget, SIGNAL(searchResultActivated(QModelIndex)), this, SLOT(en_SearchResultActivated(QModelIndex)));
 	connect(m_pSearchResultWidget, SIGNAL(gotoIndex(TPhraseTag)), m_pBrowserWidget, SLOT(gotoIndex(TPhraseTag)));
-	connect(m_pSearchResultWidget, SIGNAL(setDetailsEnable()), this, SLOT(setDetailsEnable()));
+	connect(m_pSearchResultWidget, SIGNAL(selectedResultChanged()), this, SLOT(setCopyVerseEnable()));
 	connect(m_pSearchResultWidget, SIGNAL(setGematriaEnable()), this, SLOT(setGematriaEnable()));
 
 	// -------------------- Search Results to Search Spec pass-through:
@@ -1255,6 +1229,7 @@ void CKJVCanOpener::savePersistentSettings(bool bSaveLastSearchOnly)
 		settings.setValue(constrAutoCompleterActivationDelayKey, CPersistentSettings::instance()->autoCompleterActivationDelay());
 		settings.setValue(constrSearchPhraseCompleterFilterModeKey, CPersistentSettings::instance()->searchPhraseCompleterFilterMode());
 		settings.setValue(constrInitialNumberOfSearchPhrasesKey, CPersistentSettings::instance()->initialNumberOfSearchPhrases());
+		settings.setValue(constrReopenLastSearchKey, CPersistentSettings::instance()->reopenLastSearch());
 		settings.setValue(constrHideMatchingPhrasesListsKey, CPersistentSettings::instance()->hideMatchingPhrasesLists());
 		settings.endGroup();
 	}
@@ -1553,6 +1528,7 @@ void CKJVCanOpener::restorePersistentSettings(bool bAppRestarting)
 			CPersistentSettings::instance()->setAutoCompleterActivationDelay(settings.value(constrAutoCompleterActivationDelayKey, CPersistentSettings::instance()->autoCompleterActivationDelay()).toInt());
 			CPersistentSettings::instance()->setSearchPhraseCompleterFilterMode(static_cast<SEARCH_COMPLETION_FILTER_MODE_ENUM>(settings.value(constrSearchPhraseCompleterFilterModeKey, CPersistentSettings::instance()->searchPhraseCompleterFilterMode()).toUInt()));
 			CPersistentSettings::instance()->setInitialNumberOfSearchPhrases(settings.value(constrInitialNumberOfSearchPhrasesKey, CPersistentSettings::instance()->initialNumberOfSearchPhrases()).toInt());
+			CPersistentSettings::instance()->setReopenLastSearch(settings.value(constrReopenLastSearchKey, CPersistentSettings::instance()->reopenLastSearch()).toBool());
 			CPersistentSettings::instance()->setHideMatchingPhrasesLists(settings.value(constrHideMatchingPhrasesListsKey, CPersistentSettings::instance()->hideMatchingPhrasesLists()).toBool());
 			settings.endGroup();
 		}
@@ -1570,6 +1546,8 @@ void CKJVCanOpener::restorePersistentSettings(bool bAppRestarting)
 			if (!g_pMyApplication->fileToLoad().isEmpty()) {
 				openKJVSearchFile(g_pMyApplication->fileToLoad());
 				g_pMyApplication->setFileToLoad(QString());
+			} else if (!CPersistentSettings::instance()->reopenLastSearch()) {
+				m_pSearchSpecWidget->reset();
 			} else if (bIsFirstCanOpenerForThisBibleDB) {
 				m_pSearchSpecWidget->readKJVSearchFile(settings, groupCombine(m_pBibleDatabase->compatibilityUUID(), constrLastSearchGroup));
 			} else {
@@ -1678,7 +1656,7 @@ void CKJVCanOpener::restorePersistentSettings(bool bAppRestarting)
 			CPersistentSettings::instance()->setReferencesUseAbbreviatedBookNames(settings.value(constrReferencesAbbreviatedBookNamesKey, CPersistentSettings::instance()->referencesUseAbbreviatedBookNames()).toBool());
 			CPersistentSettings::instance()->setReferencesInBold(settings.value(constrReferencesInBoldKey, CPersistentSettings::instance()->referencesInBold()).toBool());
 			CPersistentSettings::instance()->setReferencesAtEnd(settings.value(constrReferencesAtEndKey, CPersistentSettings::instance()->referencesAtEnd()).toBool());
-			CPersistentSettings::instance()->setVerseNumberDelimiterMode(static_cast<REFERENCE_DELIMITER_MODE_ENUM>(settings.value(constrVerseNumberDelimiterModeKey, CPersistentSettings::instance()->verseNumberDelimiterMode()).toUInt()));
+			CPersistentSettings::instance()->setVerseNumberDelimiterMode(static_cast<REFERENCE_DELIMITER_MODE_ENUM>(settings.value(constrVerseNumberDelimiterModeKey, CPersistentSettings::instance()->verseNumberDelimiterMode()).toInt()));
 			CPersistentSettings::instance()->setVerseNumbersUseAbbreviatedBookNames(settings.value(constrVerseNumbersAbbreviatedBookNamesKey, CPersistentSettings::instance()->verseNumbersUseAbbreviatedBookNames()).toBool());
 			CPersistentSettings::instance()->setVerseNumbersInBold(settings.value(constrVerseNumbersInBoldKey, CPersistentSettings::instance()->verseNumbersInBold()).toBool());
 			CPersistentSettings::instance()->setAddQuotesAroundVerse(settings.value(constrAddQuotesAroundVerseKey, CPersistentSettings::instance()->addQuotesAroundVerse()).toBool());
@@ -1891,6 +1869,8 @@ QString CKJVCanOpener::searchWindowDescription() const
 
 void CKJVCanOpener::setViewMode(CVerseListModel::VERSE_VIEW_MODE_ENUM nViewMode, bool bFocusTree)
 {
+	if (nViewMode == CVerseListModel::VVME_SEARCH_RESULTS_EXCLUDED) nViewMode = CVerseListModel::VVME_SEARCH_RESULTS;		// No longer offered
+
 	Q_ASSERT(m_pActionGroupViewMode != nullptr);
 
 	QList<QAction *> lstActions = m_pActionGroupViewMode->actions();
@@ -2118,20 +2098,6 @@ void CKJVCanOpener::en_phraseChanged(CSearchPhraseEdit *pSearchPhrase)
 	// The former functionality of this is now handled by en_changedSearchSpec()
 }
 
-void CKJVCanOpener::en_copySearchPhraseSummary()
-{
-	QString strSummary;
-
-	strSummary += m_pSearchSpecWidget->searchPhraseSummaryText();
-	strSummary += m_pSearchResultWidget->searchResultsSummaryText();
-
-	QMimeData *mime = new QMimeData();
-
-	mime->setText(strSummary);
-	mime->setHtml("<qt><pre>\n" + strSummary + "</pre></qt>\n");
-	QApplication::clipboard()->setMimeData(mime);
-}
-
 void CKJVCanOpener::en_triggeredSearchWithinGotoIndex(const CRelIndex &relIndex)
 {
 	Q_ASSERT(!m_pBibleDatabase.isNull());
@@ -2145,7 +2111,6 @@ void CKJVCanOpener::en_triggeredSearchWithinGotoIndex(const CRelIndex &relIndex)
 void CKJVCanOpener::en_changedSearchSpec(const CSearchResultsData &searchResultsData)
 {
 	m_pSearchResultWidget->setParsedPhrases(searchResultsData);		// Setting the phrases will build all of the results and set the verse list on the model
-	m_pSearchSpecWidget->enableCopySearchPhraseSummary(true);
 	// Auto-switch to Search Results mode:
 	if (m_pSearchResultWidget->viewMode() != CVerseListModel::VVME_SEARCH_RESULTS)
 		setViewMode(CVerseListModel::VVME_SEARCH_RESULTS, false);
@@ -2339,7 +2304,7 @@ void CKJVCanOpener::en_activatedBrowser(bool bPassageReferenceEditor)
 	en_addSearchPhraseEditMenu(false);
 	en_addDictionaryEditMenu(false, false);
 	en_addDictionaryEditMenu(false, true);
-	setDetailsEnable();
+	setCopyVerseEnable();
 	setGematriaEnable();
 }
 
@@ -2352,7 +2317,7 @@ void CKJVCanOpener::en_activatedSearchResults()
 	en_addSearchPhraseEditMenu(false);
 	en_addDictionaryEditMenu(false, false);
 	en_addDictionaryEditMenu(false, true);
-	setDetailsEnable();
+	setCopyVerseEnable();
 	setGematriaEnable();
 }
 
@@ -2364,7 +2329,7 @@ void CKJVCanOpener::en_activatedPhraseEditor(const CPhraseLineEdit *pEditor)
 	en_addSearchPhraseEditMenu(true, pEditor);
 	en_addDictionaryEditMenu(false, false);
 	en_addDictionaryEditMenu(false, true);
-	setDetailsEnable();
+	setCopyVerseEnable();
 	setGematriaEnable();
 }
 
@@ -2377,7 +2342,7 @@ void CKJVCanOpener::en_activatedDictionary(bool bWordEditor)
 	en_addSearchPhraseEditMenu(false);
 	en_addDictionaryEditMenu(false, !bWordEditor);
 	en_addDictionaryEditMenu(true, bWordEditor);
-	setDetailsEnable();
+	setCopyVerseEnable();
 	setGematriaEnable();
 }
 
@@ -2432,8 +2397,6 @@ void CKJVCanOpener::en_nextViewMode()
 
 	switch (m_pSearchResultWidget->viewMode()) {
 		case CVerseListModel::VVME_SEARCH_RESULTS:
-			nNewMode = CVerseListModel::VVME_SEARCH_RESULTS_EXCLUDED;
-			break;
 		case CVerseListModel::VVME_SEARCH_RESULTS_EXCLUDED:
 #if !defined(EMSCRIPTEN) && !defined(VNCSERVER) && !defined(IS_CONSOLE_APP)
 			nNewMode = CVerseListModel::VVME_HIGHLIGHTERS;
@@ -2664,74 +2627,6 @@ void CKJVCanOpener::en_PassageNavigatorTriggered()
 	}
 }
 
-void CKJVCanOpener::en_gotoRandomPassage()
-{
-	Q_ASSERT(!m_pBibleDatabase.isNull());
-
-	CRelIndex ndxPassage;
-
-#ifdef USE_STD_RANDOM
-	static std::default_random_engine generator(std::chrono::system_clock::now().time_since_epoch().count());
-#endif
-
-	bool bDone = false;
-	while (!bDone) {
-		if (CPersistentSettings::instance()->randomPassageWeightMode() == RPWE_VERSE_WEIGHT) {
-			// The following version creates random passage evenly weighting all verses, which causes
-			//		books with more verses to be weighted higher than those with less:
-#ifdef USE_STD_RANDOM
-			std::uniform_int_distribution<unsigned int> distributionPassage(1, m_pBibleDatabase->bibleEntry().m_nNumWrd);
-			unsigned int nPassage = distributionPassage(generator);
-#else
-			unsigned int nPassage = ((static_cast<unsigned int>(rand()) % (m_pBibleDatabase->bibleEntry().m_nNumWrd * 2)) / 2) + 1;
-#endif
-			ndxPassage = m_pBibleDatabase->DenormalizeIndex(nPassage);
-			if (!ndxPassage.isSet()) continue;
-			ndxPassage.setWord(0);
-		} else if (CPersistentSettings::instance()->randomPassageWeightMode() == RPWE_EVEN_WEIGHT) {
-			// Create Random Passage by even distribution of book, chapter, verse:
-#ifdef USE_STD_RANDOM
-			std::uniform_int_distribution<unsigned int> distributionBook(1, m_pBibleDatabase->bibleEntry().m_nNumBk);
-			unsigned int nBook = distributionBook(generator);
-#else
-			unsigned int nBook = ((static_cast<unsigned int>(rand()) % (m_pBibleDatabase->bibleEntry().m_nNumBk * 2)) / 2) + 1;
-#endif
-			ndxPassage.setBook(nBook);
-			const CBookEntry *pBook = m_pBibleDatabase->bookEntry(nBook);
-			if (pBook == nullptr) continue;
-
-#ifdef USE_STD_RANDOM
-			std::uniform_int_distribution<unsigned int> distributionChapter(1, pBook->m_nNumChp);
-			unsigned int nChapter = distributionChapter(generator);
-#else
-			unsigned int nChapter = ((static_cast<unsigned int>(rand()) % (pBook->m_nNumChp * 2)) / 2) + 1;
-#endif
-			ndxPassage.setChapter(nChapter);
-			const CChapterEntry *pChapter = m_pBibleDatabase->chapterEntry(ndxPassage);
-			if (pChapter == nullptr) continue;
-
-#ifdef USE_STD_RANDOM
-			std::uniform_int_distribution<unsigned int> distributionVerse(1, pChapter->m_nNumVrs);
-			unsigned int nVerse = distributionVerse(generator);
-#else
-			unsigned int nVerse = ((static_cast<unsigned int>(rand()) % (pChapter->m_nNumVrs * 2)) / 2) + 1;
-#endif
-			ndxPassage.setVerse(nVerse);
-			if (m_pBibleDatabase->NormalizeIndex(ndxPassage) == 0) continue;
-		} else {
-			// Unknown Random Passage Weight Mode
-			Q_ASSERT(false);
-		}
-
-		bDone = true;
-	}
-
-	if (ndxPassage.isSet()) {
-		m_pBrowserWidget->gotoIndex(TPhraseTag(ndxPassage, 0));
-		m_pBrowserWidget->setFocusBrowser();
-	}
-}
-
 void CKJVCanOpener::en_userNoteEditorTriggered()
 {
 #if !defined(EMSCRIPTEN) && !defined(VNCSERVER) && !defined(IS_CONSOLE_APP)
@@ -2795,26 +2690,22 @@ void CKJVCanOpener::en_crossRefsEditorTriggered()
 #endif
 }
 
-void CKJVCanOpener::en_viewDetails()
+void CKJVCanOpener::en_copyVerse()
 {
-	if ((isBrowserFocusedOrActive()) && (m_pBrowserWidget->haveDetails())) {
-		m_pBrowserWidget->showDetails();
-	} else if ((isSearchResultsFocusedOrActive()) && (m_pSearchResultWidget->haveDetails())) {
-		m_pSearchResultWidget->showDetails();
+	// Copy from whichever column the user is working in:
+	QAction *pCopyResults = m_pSearchResultWidget->copyVersesAction();
+	QAction *pCopyBrowser = m_pBrowserWidget->copyVersesAction();
+	if (pCopyResults->isEnabled() && (isSearchResultsFocusedOrActive() || !pCopyBrowser->isEnabled())) {
+		pCopyResults->trigger();
+	} else {
+		pCopyBrowser->trigger();
 	}
 }
 
-void CKJVCanOpener::setDetailsEnable()
+void CKJVCanOpener::setCopyVerseEnable()
 {
-	bool bDetailsEnable = false;
-
-	if ((isBrowserFocusedOrActive()) && (m_pBrowserWidget->haveDetails())) {
-		bDetailsEnable = true;
-	} else if ((isSearchResultsFocusedOrActive()) && (m_pSearchResultWidget->haveDetails())) {
-		bDetailsEnable = true;
-	}
-
-	emit canShowDetails(bDetailsEnable);
+	m_pActionCopyVerse->setEnabled(m_pSearchResultWidget->copyVersesAction()->isEnabled() ||
+									m_pBrowserWidget->copyVersesAction()->isEnabled());
 }
 
 void CKJVCanOpener::en_viewGematria()
@@ -2948,14 +2839,6 @@ void CKJVCanOpener::en_LaunchNotesFileSettingsConfig()
 #if (!defined(EMSCRIPTEN) && !defined(IS_CONSOLE_APP)) && !defined(VNCSERVER)
 	Q_ASSERT(!g_pMyApplication.isNull());
 	g_pMyApplication->configureSettings(CPSE_USER_NOTES_DATABASE);
-#endif
-}
-
-void CKJVCanOpener::en_LaunchBibleDatabaseConfig()
-{
-#if (!defined(EMSCRIPTEN) && !defined(IS_CONSOLE_APP)) || defined(Q_OS_WASM)
-	Q_ASSERT(!g_pMyApplication.isNull());
-	g_pMyApplication->configureSettings(CPSE_BIBLE_DATABASE);
 #endif
 }
 
@@ -3180,15 +3063,12 @@ void CKJVCanOpener::addHelpMenu(QMainWindow *pMainWindow) const
 	QMenu *pHelpMenu = pMainWindow->menuBar()->addMenu(tr("&Help", "MainMenu"));
 	QAction *pAction = nullptr;
 
-#ifndef VNCSERVER
-	pAction = pHelpMenu->addAction(QIcon(":/res/help_book.png"), tr("PureBibleSearch's User &Manual", "MainMenu"), g_pMyApplication, SLOT(showHelpManual()));
-	pAction->setShortcut(QKeySequence(Qt::SHIFT | Qt::Key_F1));
-	pAction->setStatusTip(tr("Display the User Manual of the original program, King James Pure Bible Search", "MainMenu"));
-	pAction->setToolTip(tr("Display the User Manual of the original program, King James Pure Bible Search", "MainMenu"));
-#endif
-
-	pAction = pHelpMenu->addAction(QIcon(":/res/help_icon1.png"), tr("About...", "MainMenu"), g_pMyApplication, SLOT(showHelpAbout()));
+	pAction = pHelpMenu->addAction(QIcon(":/res/help_book.png"), tr("&How to Use KJV Turbo Verse", "MainMenu"), g_pMyApplication, SLOT(showHelpPage()));
 	pAction->setShortcut(QKeySequence(Qt::Key_F1));
+	pAction->setStatusTip(tr("Searching, choosing books, and copying verses", "MainMenu"));
+	pAction->setToolTip(tr("Searching, choosing books, and copying verses", "MainMenu"));
+
+	pAction = pHelpMenu->addAction(QIcon(":/res/help_icon1.png"), tr("&About...", "MainMenu"), g_pMyApplication, SLOT(showHelpAbout()));
 	pAction->setStatusTip(tr("About the KJV Turbo Verse", "MainMenu"));
 	pAction->setToolTip(tr("About the KJV Turbo Verse...", "MainMenu"));
 	pAction->setMenuRole(QAction::AboutRole);

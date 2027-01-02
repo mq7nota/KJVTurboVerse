@@ -137,7 +137,7 @@ public:
 private:
 	CKJVCanOpener *parentCanOpener() const;
 
-	void displayCopyCompleteToolTip() const;
+	void displayCopyCompleteToolTip(const QString &strWhat) const;
 
 	// --------------------------------
 
@@ -157,7 +157,7 @@ protected:
 
 protected:
 	virtual void updateSelection(bool bForceDetailUpdate = false);
-	virtual void copyVersesCommon(bool bPlainOnly);
+	virtual void copyVersesCommon();
 
 #ifdef TOUCH_GESTURE_PROCESSING
 	virtual void grabGestures(bool bGrab = true);
@@ -197,14 +197,8 @@ public:
 	virtual void showGematria() override;
 	virtual void showPassageNavigator() override;
 	virtual void en_copy() override;
-	virtual void en_copyPlain() override;
 	virtual void en_copyRaw() override;
-	virtual void en_copyVeryRaw() override;
 	virtual void en_copyVerses() override;
-	virtual void en_copyVersesPlain() override;
-	virtual void en_copyReferenceDetails() override;
-	virtual void en_copyPassageStatistics() override;
-	virtual void en_copyEntirePassageDetails() override;
 	virtual void en_highlightPassage(int ndxHighlighterTool, bool bSecondaryActive) override;
 	virtual void en_anchorClicked(const QUrl &link) override;
 	virtual void en_showAllNotes() override;
@@ -233,17 +227,10 @@ private:
 
 	QMenu *m_pEditMenu;				// Edit menu for main screen when this editor is active
 	// ----
-	QAction *m_pActionCopy;			// Edit menu copy (text as shown)
-	QAction *m_pActionCopyPlain;	// Edit menu copy, as shown, but plaintext
 	QAction *m_pActionCopyRaw;		// Edit menu copy raw phrase text
-	QAction *m_pActionCopyVeryRaw;	// Edit menu copy very (no punctuation) raw phrase text
 	// ----
 	QAction *m_pActionCopyVerses;	// Edit menu copy as formatted verses
-	QAction *m_pActionCopyVersesPlain;	// Edit menu copy as formatted verses, but plaintext
 	// ----
-	QAction *m_pActionCopyReferenceDetails;			// Edit menu, Reference ToolTip Copy
-	QAction *m_pActionCopyPassageStatistics;		// Edit menu, Statistics ToolTip Copy
-	QAction *m_pActionCopyEntirePassageDetails;		// Edit menu, Entire ToolTip Copy
 	// ----
 	QAction *m_pActionSelectAll;	// Edit menu select all
 	// ----
@@ -324,14 +311,8 @@ public slots:
 	virtual void showGematria() = 0;
 	virtual void showPassageNavigator() = 0;			// Don't implement this because we don't want the navigator launching the navigator
 	virtual void en_copy() = 0;
-	virtual void en_copyPlain() = 0;
 	virtual void en_copyRaw() = 0;
-	virtual void en_copyVeryRaw() = 0;
 	virtual void en_copyVerses() = 0;
-	virtual void en_copyVersesPlain() = 0;
-	virtual void en_copyReferenceDetails() = 0;
-	virtual void en_copyPassageStatistics() = 0;
-	virtual void en_copyEntirePassageDetails() = 0;
 	virtual void en_highlightPassage(int ndxHighlighterTool, bool bSecondaryActive) = 0;
 	virtual void en_anchorClicked(const QUrl &link) = 0;
 	virtual void en_showAllNotes() = 0;
@@ -392,14 +373,8 @@ public slots:
 	virtual void showGematria() = 0;
 	virtual void showPassageNavigator() = 0;
 	virtual void en_copy() = 0;
-	virtual void en_copyPlain() = 0;
 	virtual void en_copyRaw() = 0;
-	virtual void en_copyVeryRaw() = 0;
 	virtual void en_copyVerses() = 0;
-	virtual void en_copyVersesPlain() = 0;
-	virtual void en_copyReferenceDetails() = 0;
-	virtual void en_copyPassageStatistics() = 0;
-	virtual void en_copyEntirePassageDetails() = 0;
 	virtual void en_highlightPassage(int ndxHighlighterTool, bool bSecondaryActive) = 0;
 	virtual void en_anchorClicked(const QUrl &link) = 0;
 	virtual void en_showAllNotes() = 0;
@@ -462,14 +437,8 @@ public slots:
 	virtual void showGematria() = 0;
 	virtual void showPassageNavigator() = 0;
 	virtual void en_copy() = 0;
-	virtual void en_copyPlain() = 0;
 	virtual void en_copyRaw() = 0;
-	virtual void en_copyVeryRaw() = 0;
 	virtual void en_copyVerses() = 0;
-	virtual void en_copyVersesPlain() = 0;
-	virtual void en_copyReferenceDetails() = 0;
-	virtual void en_copyPassageStatistics() = 0;
-	virtual void en_copyEntirePassageDetails() = 0;
 	virtual void en_highlightPassage(int ndxHighlighterTool, bool bSecondaryActive) = 0;
 	virtual void en_anchorClicked(const QUrl &link) = 0;
 	virtual void en_showAllNotes() = 0;

@@ -11,15 +11,19 @@
 Modified December 30, 2026 to January 1, 2027:
 
 - Simpler, more compact layout: a narrower search panel, tighter ribbon and headers, and rarely used controls removed
-- New ribbon buttons for Beginning of Bible, Copy as Verses, and Configure
+- New ribbon buttons for Beginning of Bible, Copy Verse, and Configure
 - Choice of blue or brown background tint (Settings > Background Tint)
 - New name, logo, icons, loading screen and About box ([where the pictures come from](programs/KJVCanOpener/res/ICON-SOURCES.txt))
-- Smaller download: one dictionary (Webster's Compendious Dictionary, 1806), and without the Reina-Valera Gómez 2010 Bible
+- Copying made simple: Ctrl+C copies the whole verse with its reference, and Ctrl+Shift+C copies only the highlighted words
+- Exclude now means "does not contain"
+- Results are counted in verses
+- A verse pulldown next to the book and chapter
+- The letter, word and number statistics tools are removed
+- King James Bible only, with one dictionary (Webster's Compendious Dictionary, 1806)
+- A one-page help screen (F1) instead of the original's user manual
 - The feature for saving your own phrases to the search suggestions is removed
 - Settings are kept separate from the original program; on the first run they start as a copy of the original's, and the notes file is copied rather than shared
 - The Windows version is built on GitHub (Actions tab > Build Windows version)
-
-The included user manual is the original program's, so some screens will look different.
 
 ## License
 

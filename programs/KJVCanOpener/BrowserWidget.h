@@ -181,6 +181,8 @@ private slots:
 
 	void BkComboIndexChanged(int index);
 	void BkChpComboIndexChanged(int index);
+	void en_activatedVerseCombo(int index);
+	void showVerseInCombo(unsigned int nVerse);
 	void TstBkComboIndexChanged(int index);
 	void TstChpComboIndexChanged(int index);
 	void BibleBkComboIndexChanged(int index);

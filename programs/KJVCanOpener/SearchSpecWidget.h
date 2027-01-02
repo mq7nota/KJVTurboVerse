@@ -74,7 +74,6 @@ public:
 
 signals:
 	void changedSearchSpec(const CSearchResultsData &searchResultsData);
-	void copySearchPhraseSummary();
 
 signals:				// Outgoing Pass-Through:
 	void closingSearchPhrase(CSearchPhraseEdit *pSearchPhrase);
@@ -96,7 +95,6 @@ public slots:
 	void setSearchResultsUpdateDelay(int nDelay) { m_dlySearchResultsUpdate.setMinimumDelay(nDelay*2); }		// 2-multiplier is to avoid a race condition between search phrase change delay and search results update delay
 
 public slots:			// Incoming Pass-Through:
-	void enableCopySearchPhraseSummary(bool bEnable);
 	void setSearchScopeMode(CSearchCriteria::SEARCH_SCOPE_MODE_ENUM mode);
 	void processAllPendingUpdateCompleter();
 
@@ -133,8 +131,6 @@ private:
 //	CSearchPhraseListModel m_modelSearchPhraseEditors;
 	CSearchPhraseEditList m_lstSearchPhraseEditors;
 	QPushButton m_buttonAddSearchPhrase;
-	QFrame m_frameAddCopySeparator;
-	QPushButton m_buttonCopySummary;
 	bool m_bDoingResizing;
 	const CPhraseLineEdit *m_pLastEditorActive;		// Used to reactivate when the Search Spec Layout pane become active
 	bool m_bDoneActivation;							// Set to True when we've triggered activation

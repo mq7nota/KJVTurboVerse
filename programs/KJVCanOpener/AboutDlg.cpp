@@ -23,62 +23,25 @@
 
 #include "AboutDlg.h"
 
-#include "ReportError.h"
 #if QT_VERSION >= 0x050000
 #include "version.h"
-#include "../git_version.txt"
 #else
 #include "version-487.h"
-#define GIT_VERSION_STR KJVCanOpener_VERSION
 #endif
 
 #include <QApplication>
-#include <QGraphicsScene>
+#include <QDialogButtonBox>
+#include <QFile>
 #include <QPixmap>
 #include <QPushButton>
-#include <QMessageBox>
-#include <QScrollBar>
-#include <QTimer>
-
-// ============================================================================
-
-namespace {
-	//////////////////////////////////////////////////////////////////////
-	// File-scoped constants
-	//////////////////////////////////////////////////////////////////////
-
-	const QString g_constrGitVersion = GIT_VERSION_STR;
-
-}
-
-// ============================================================================
-
-#if QT_VERSION < 0x050000
-#include <QTextDocument>			// Needed for Qt::escape, which is in this header, not <Qt> as is assistant says
-
-static inline QString htmlEscape(const QString &aString)
-{
-	return Qt::escape(aString);
-}
-#else
-static inline QString htmlEscape(const QString &aString)
-{
-	return aString.toHtmlEscaped();
-}
-#endif
+#include <QTextBrowser>
+#include <QTextDocument>
+#include <QVBoxLayout>
 
 // ============================================================================
 
 CAboutDlg::CAboutDlg(QWidget *parent) :
-	QDialog(parent, Qt::WindowTitleHint | Qt::WindowSystemMenuHint),
-	m_pBethelChurch(nullptr),
-	m_pAppTitle(nullptr),
-	m_pExtraVersionInfo(nullptr),
-	m_pAppSpecialVersion(nullptr),
-	m_pAppBuildDateTime(nullptr),
-	m_pQtVersion(nullptr),
-	m_pBroughtToYouBy(nullptr),
-	m_pBethelURL(nullptr)
+	QDialog(parent, Qt::WindowTitleHint | Qt::WindowSystemMenuHint | Qt::WindowCloseButtonHint)
 {
 	ui.setupUi(this);
 
@@ -86,105 +49,27 @@ CAboutDlg::CAboutDlg(QWidget *parent) :
 	setAttribute(Qt::WA_DeleteOnClose);
 #endif
 
-	QPushButton *pLicenseButton = ui.buttonBox->addButton(tr("&License", "AboutBox"), QDialogButtonBox::ActionRole);
+	QPushButton *pLicenseButton = ui.buttonBox->addButton(tr("Copyright and &License", "AboutBox"), QDialogButtonBox::ActionRole);
 	connect(pLicenseButton, SIGNAL(clicked()), this, SLOT(en_licenseDisplay()));
 	QPushButton *pCloseButton = ui.buttonBox->button(QDialogButtonBox::Close);
 	if (pCloseButton) pCloseButton->setDefault(true);
 
-	QGraphicsScene *scene = new QGraphicsScene(this);
+	ui.lblPicture->setPixmap(QPixmap(":/res/turboverse_about.png"));
+	ui.lblDetails->setText(QString("<p align=\"center\"><span style=\"font-size:16pt;\">%1</span><br>"
+									"%2<br>"
+									"<a href=\"%3\">%4</a></p>")
+							.arg(tr("Version %1", "AboutBox").arg(qApp->applicationVersion()).toHtmlEscaped())
+							.arg(tr("Built %1", "AboutBox").arg(QString(__DATE__).simplified()).toHtmlEscaped())
+							.arg(QString(KJVCanOpener_HOMEPAGE_URL).toHtmlEscaped())
+							.arg(tr("Visit KJV Turbo Verse on GitHub", "AboutBox").toHtmlEscaped()));
 
-	m_pBethelChurch = scene->addPixmap(QPixmap(":/res/turboverse_about.png") /* .scaledToWidth(665) */ );
-	m_pAppTitle = scene->addText(tr("KJV Turbo Verse - Version: ", "AboutBox") + qApp->applicationVersion(), QFont("Times New Roman", 21));
-	m_pAppTitle->setTextInteractionFlags(Qt::TextBrowserInteraction);
-#if defined(EMSCRIPTEN)
-	m_pExtraVersionInfo = scene->addText(tr("Lite Version", "AboutBox"), QFont("Times New Roman", 10));
-	m_pExtraVersionInfo->setTextInteractionFlags(Qt::TextBrowserInteraction);
-#elif defined(VNCSERVER)
-	m_pExtraVersionInfo = scene->addText(tr("Lite Version", "AboutBox"), QFont("Times New Roman", 10));
-	m_pExtraVersionInfo->setTextInteractionFlags(Qt::TextBrowserInteraction);
-#else
-	m_pExtraVersionInfo = nullptr;
-#endif
-	QString strSpecialVersion;
-#if defined(KJVCanOpener_VERSION_SPECIALBUILD)
-	strSpecialVersion = QString(KJVCanOpener_VERSION_SPECIALBUILD);
-#endif
-	if (!strSpecialVersion.isEmpty()) {
-		m_pAppSpecialVersion = scene->addText(QString("%1 (%2)").arg(strSpecialVersion).arg(g_constrGitVersion.trimmed()), QFont("Times New Roman", 10));
-		m_pAppSpecialVersion->setTextInteractionFlags(Qt::TextBrowserInteraction);
-	}
-	QString strBuildDate(__DATE__);
-	QString strBuildTime(__TIME__);
-	if (!strBuildDate.isEmpty()) {
-		m_pAppBuildDateTime = scene->addText(QString("%1: %2  %3").arg(tr("Built", "AboutBox")).arg(strBuildDate).arg(strBuildTime), QFont("Times New Roman", 10));
-		m_pAppBuildDateTime->setTextInteractionFlags(Qt::TextBrowserInteraction);
-	}
-	m_pQtVersion = scene->addText(tr("Based on Qt Version %1", "AboutBox").arg(QT_VERSION_STR), QFont("Times New Roman", 10));
-	m_pBroughtToYouBy = scene->addText(tr("An unofficial fork of King James Pure Bible Search, written by Donna Whisnant for Bethel Church; Festus, MO", "AboutBox"), QFont("Times New Roman", 10));
-	m_pBroughtToYouBy->setTextInteractionFlags(Qt::TextBrowserInteraction);
-	m_pBethelURL = scene->addText("");
-	m_pBethelURL->setHtml(QString("<html><head><meta http-equiv=\"content-type\" content=\"text/html; charset=utf-8\"><style type=\"text/css\"><!-- A { text-decoration:none } %s --></style></head><body style=\" font-family:'Times New Roman'; font-size:12pt; font-weight:400; font-style:normal;\"><a href=\"") + QString(KJVCanOpener_HOMEPAGE_URL) + QString("\">") + htmlEscape(tr("Visit KJV Turbo Verse on GitHub", "AboutBox")) + QString("</a></body></html>"));
-	m_pBethelURL->setOpenExternalLinks(true);
-	m_pBethelURL->setTextInteractionFlags(Qt::TextBrowserInteraction);
-	// --------
-	qreal nXCenterLine = m_pBethelChurch->pos().x() + (m_pBethelChurch->boundingRect().width() / 2);
-	qreal nXoneFourth = m_pBethelChurch->pos().x() + (m_pBethelChurch->boundingRect().width() / 4);
-	qreal nXthreeFourth = m_pBethelChurch->pos().x() + ((m_pBethelChurch->boundingRect().width() * 3) / 4);
-	qreal nYPos = m_pBethelChurch->pos().y() + m_pBethelChurch->boundingRect().height();
-	m_pBethelURL->setPos(nXCenterLine - (m_pBethelURL->boundingRect().width() / 2), nYPos);
-	nYPos += m_pBethelURL->boundingRect().height();
-	m_pAppTitle->setPos(nXCenterLine - (m_pAppTitle->boundingRect().width() / 2), nYPos);
-	nYPos += m_pAppTitle->boundingRect().height();
-	if (m_pExtraVersionInfo) {
-		m_pExtraVersionInfo->setPos(nXCenterLine - (m_pExtraVersionInfo->boundingRect().width() / 2), nYPos);
-		nYPos += m_pExtraVersionInfo->boundingRect().height();
-	}
-	if (m_pAppSpecialVersion) {
-		m_pAppSpecialVersion->setPos(nXCenterLine - (m_pAppSpecialVersion->boundingRect().width() / 2), nYPos);
-		nYPos += m_pAppSpecialVersion->boundingRect().height();
-	}
-	qreal nMaxVersionHeight = 0.0;
-	if (m_pAppBuildDateTime) {
-		m_pAppBuildDateTime->setPos(nXoneFourth - (m_pAppBuildDateTime->boundingRect().width() / 2), nYPos);
-		nMaxVersionHeight = qMax(nMaxVersionHeight, m_pAppBuildDateTime->boundingRect().height());
-	}
-	if (m_pQtVersion) {
-		m_pQtVersion->setPos(nXthreeFourth - (m_pQtVersion->boundingRect().width() / 2), nYPos);
-		nMaxVersionHeight = qMax(nMaxVersionHeight, m_pQtVersion->boundingRect().height());
-	}
-	nYPos += nMaxVersionHeight;
-	m_pBroughtToYouBy->setPos(nXCenterLine - (m_pBroughtToYouBy->boundingRect().width() / 2), nYPos);
-	nYPos += m_pBroughtToYouBy->boundingRect().height();
-	ui.graphicsView->setScene(scene);
-	updateGeometry();
-	adjustSize();
-
-	if (ui.graphicsView->verticalScrollBar())
-		ui.graphicsView->verticalScrollBar()->setValue(ui.graphicsView->verticalScrollBar()->maximum());
-
-	// --------------------------------------------------------------
-
-	// Note:  The minimumSizeHint isn't computed until the
-	//	event loop runs, so just calling adjustSize here has
-	//	no effect.  So, we'll setup a dummy timer and
-	//	trigger it later in the event stack:
-	QTimer::singleShot(0, this, SLOT(en_resizeMe()));
+	// Exactly the size of its contents:
+	layout()->setSizeConstraint(QLayout::SetFixedSize);
 }
 
 CAboutDlg::~CAboutDlg()
 {
 
-}
-
-void CAboutDlg::en_resizeMe()
-{
-	adjustSize();
-
-	QWidget *pParentWidget = parentWidget();
-	if (pParentWidget != nullptr) {
-		QPoint ptParent = pParentWidget->mapToGlobal(pParentWidget->rect().center());
-		move(ptParent.x() - width()/2, ptParent.y() - height()/2);
-	}
 }
 
 void CAboutDlg::en_licenseDisplay()
@@ -204,9 +89,90 @@ void CAboutDlg::en_licenseDisplay()
 			"KJV Turbo Verse is an unofficial, modified version of King James Pure Bible Search.  It has been "
 			"changed since December 2026 and is not affiliated with or endorsed by the original author.\n"
 			"Source code: https://github.com/mq7nota/KJVTurboVerse", "AboutBox");
-	const QString strTitle = tr("About KJV Turbo Verse License", "AboutBox");
+	const QString strBibleText =
+			tr("The King James text comes from the KJV module of the SWORD Project, by CrossWire Bible Society "
+			"(http://www.crosswire.org), which grants a general public license to use it for any purpose.", "AboutBox");
 
-	displayInformation(this, strTitle, strLicenseInfo);
+	QString strLicense;
+	QFile fileLicense(":/gpl-3.0.txt");
+	if (fileLicense.open(QIODevice::ReadOnly)) strLicense = QString::fromUtf8(fileLicense.readAll());
+
+	const QString strHtml = QString("<p>%1</p><p>%2</p><hr><pre>%3</pre>")
+								.arg(strLicenseInfo.toHtmlEscaped().replace("\n", "<br>"))
+								.arg(strBibleText.toHtmlEscaped())
+								.arg(strLicense.toHtmlEscaped());
+
+	CTextPageDlg dlg(tr("Copyright and License", "AboutBox"), strHtml, QSize(700, 520), this);
+	dlg.exec();
+}
+
+// ============================================================================
+
+CTextPageDlg::CTextPageDlg(const QString &strTitle, const QString &strHtml, const QSize &szPage, QWidget *parent)
+	:	QDialog(parent, Qt::WindowTitleHint | Qt::WindowSystemMenuHint | Qt::WindowCloseButtonHint)
+{
+	setWindowTitle(strTitle);
+
+	QVBoxLayout *pLayout = new QVBoxLayout(this);
+	QTextBrowser *pPage = new QTextBrowser(this);
+	pPage->setOpenExternalLinks(true);
+	pPage->document()->setDocumentMargin(10);
+	pPage->setHtml(strHtml);
+	pLayout->addWidget(pPage);
+
+	QDialogButtonBox *pButtons = new QDialogButtonBox(QDialogButtonBox::Close, this);
+	connect(pButtons, SIGNAL(rejected()), this, SLOT(reject()));
+	pButtons->button(QDialogButtonBox::Close)->setDefault(true);
+	pButtons->button(QDialogButtonBox::Close)->setFocus();
+	pLayout->addWidget(pButtons);
+
+	// A page without a given height gets exactly the height of its text:
+	int nHeight = szPage.height();
+	if (nHeight <= 0) {
+		QFont fontPage = pPage->font();
+		fontPage.setPointSizeF(fontPage.pointSizeF() * 1.2);
+		pPage->setFont(fontPage);
+		QTextDocument docMeasure;
+		docMeasure.setDefaultFont(fontPage);
+		docMeasure.setDocumentMargin(pPage->document()->documentMargin());
+		docMeasure.setHtml(strHtml);
+		docMeasure.setTextWidth(szPage.width() - (2 * pPage->frameWidth()));
+		nHeight = static_cast<int>(docMeasure.size().height()) + (2 * pPage->frameWidth()) + 8;
+	}
+	const QMargins margins = pLayout->contentsMargins();
+	resize(szPage.width() + margins.left() + margins.right(),
+			nHeight + pButtons->sizeHint().height() + qMax(pLayout->spacing(), 0) + margins.top() + margins.bottom());
+}
+
+// ============================================================================
+
+CHelpDlg::CHelpDlg(QWidget *parent)
+	:	CTextPageDlg(QObject::tr("How to Use KJV Turbo Verse", "HelpPage"), QObject::tr(
+			"<h3>Searching</h3>"
+			"<ul style=\"margin-left:-20px\">"
+			"<li>Type a word or phrase in the <b>Search</b> box. The verses appear as you type.</li>"
+			"<li><b>Add Search Phrase</b> (Ctrl+P) adds another box, for verses that have both.</li>"
+			"<li><b>Scope</b> is how close together they must be: the same verse, chapter, or book.</li>"
+			"<li><b>Exclude</b> leaves out verses that contain that word. <b>Disable</b> ignores the box for now. <b>Case</b> matches capital letters.</li>"
+			"<li>An asterisk stands for any letters: <b>lov*</b> finds love, loved, loveth.</li>"
+			"</ul>"
+			"<h3>Choosing books</h3>"
+			"<ul style=\"margin-left:-20px\">"
+			"<li>Under <b>Search Within</b>, click the small arrows to open the list, and check the books you want.</li>"
+			"</ul>"
+			"<h3>Finding a passage</h3>"
+			"<ul style=\"margin-left:-20px\">"
+			"<li>Pick the <b>Book, Chapter, and Verse</b>, or type it in <b>Enter Passage Reference</b>: john 3:16</li>"
+			"<li>Double-click a search result to read it in its chapter.</li>"
+			"</ul>"
+			"<h3>Copying verses</h3>"
+			"<ul style=\"margin-left:-20px\">"
+			"<li>Click a verse and press <b>Ctrl+C</b> to copy the whole verse with its reference. Highlight across several verses to copy them all.</li>"
+			"<li>To copy only the words you highlighted, press <b>Ctrl+Shift+C</b>.</li>"
+			"<li>Choose how copied verses look in <b>Settings &gt; Configure &gt; Copy Options</b>.</li>"
+			"</ul>", "HelpPage"), QSize(680, 0), parent)
+{
+
 }
 
 // ============================================================================

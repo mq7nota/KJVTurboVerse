@@ -84,6 +84,7 @@ public:
 
 	bool haveDetails() const;
 	bool haveGematria() const;
+	QAction *copyVersesAction() const { return m_pActionCopyVerseText; }
 	bool isActive() const;
 
 	inline CVerseListModel *vlmodel() const {
@@ -112,11 +113,6 @@ protected slots:
 
 	void en_copyVerseEntry() const;
 	void en_copyVerseText() const;
-	void en_copyRaw() const;
-	void en_copyVeryRaw() const;
-	void en_copyVerseHeadings() const;
-	void en_copyReferenceDetails() const;
-	void en_copyComplete() const;
 
 #if !defined(EMSCRIPTEN) && !defined(VNCSERVER) && !defined(IS_CONSOLE_APP)
 	void en_highlightSearchResults(int ndxHighlighterTool, bool bSecondaryActive);
@@ -182,7 +178,7 @@ protected:
 	virtual void selectionChanged(const QItemSelection &selected, const QItemSelection &deselected) override;
 
 	void handle_selectionChanged();
-	void displayCopyCompleteToolTip() const;
+	void displayCopyCompleteToolTip(const QString &strWhat) const;
 
 	virtual void resizeEvent(QResizeEvent *event) override;
 
@@ -220,12 +216,7 @@ private:
 	// ----
 	QAction *m_pActionCopyVerseEntry;		// Edit menu copy verse/entry
 	QAction *m_pActionCopyVerseText;		// Edit menu copy verse text
-	QAction *m_pActionCopyRaw;		// Edit menu copy raw phrase text
-	QAction *m_pActionCopyVeryRaw;	// Edit menu copy very (no punctuation) raw phrase text
 	// ----
-	QAction *m_pActionCopyVerseHeadings;		// Edit menu copy headings
-	QAction *m_pActionCopyReferenceDetails;		// Edit menu Reference ToolTip Copy
-	QAction *m_pActionCopyComplete;				// Edit menu copy everything
 	// ----
 	QAction *m_pActionSelectAll;	// Edit menu select all
 	QAction *m_pActionClearSelection;	// Edit menu clear selection
@@ -269,6 +260,7 @@ public:
 	inline QAction *getLocalEditMenuInsertionPoint() const { return m_pSearchResultsTreeView->getLocalEditMenuInsertionPoint(); }
 
 	inline bool haveDetails() const { return m_pSearchResultsTreeView->haveDetails(); }
+	inline QAction *copyVersesAction() const { return m_pSearchResultsTreeView->copyVersesAction(); }
 	inline bool haveGematria() const { return m_pSearchResultsTreeView->haveGematria(); }
 	inline bool isActive() const { return m_pSearchResultsTreeView->isActive(); }
 
@@ -295,7 +287,7 @@ signals:			// Outgoing Pass-Through:
 	void searchResultActivated(const QModelIndex &index);		// Enter or double-click activated
 	void gotoIndex(const TPhraseTag &);
 	void changedSearchResults();
-	void setDetailsEnable();
+	void selectedResultChanged();
 	void setGematriaEnable();
 
 	void activatedSearchResults();

@@ -55,11 +55,6 @@ CPassageNavigator::CPassageNavigator(CBibleDatabasePtr pBibleDatabase, QWidget *
 
 	Q_ASSERT(m_pEditVersePreview != nullptr);
 
-	QAction *pAction = new QAction(this);
-	pAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_D));
-	addAction(pAction);
-	connect(pAction, SIGNAL(triggered()), m_pEditVersePreview, SLOT(showDetails()));
-
 	connect(ui.comboTestament, SIGNAL(currentIndexChanged(int)), this, SLOT(en_TestamentComboIndexChanged(int)));
 	connect(ui.spinWord, SIGNAL(valueChanged(int)), this, SLOT(en_WordChanged(int)));
 	connect(ui.spinVerse, SIGNAL(valueChanged(int)), this, SLOT(en_VerseChanged(int)));

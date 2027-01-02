@@ -37,6 +37,7 @@
 #include "NotificationToolTip.h"
 #include "PhraseParser.h"
 #include "ParseSymbols.h"
+#include "TextNavigator.h"
 
 #include "myApplication.h"
 
@@ -44,6 +45,8 @@
 #include <QHeaderView>
 #include <QAbstractItemView>
 #include <QMenu>
+#include <QIcon>
+#include <QTextDocument>
 #include <QKeySequence>
 #include <QLabel>
 #include <QItemSelection>
@@ -109,11 +112,6 @@ CSearchResultsTreeView::CSearchResultsTreeView(CBibleDatabasePtr pBibleDatabase,
 		m_pEditMenuLocal(nullptr),
 		m_pActionCopyVerseEntry(nullptr),
 		m_pActionCopyVerseText(nullptr),
-		m_pActionCopyRaw(nullptr),
-		m_pActionCopyVeryRaw(nullptr),
-		m_pActionCopyVerseHeadings(nullptr),
-		m_pActionCopyReferenceDetails(nullptr),
-		m_pActionCopyComplete(nullptr),
 		m_pActionSelectAll(nullptr),
 		m_pActionClearSelection(nullptr),
 		m_pMenuInsertionPoint(nullptr),
@@ -233,41 +231,16 @@ CSearchResultsTreeView::CSearchResultsTreeView(CBibleDatabasePtr pBibleDatabase,
 	m_pEditMenuLocal = new QMenu(tr("&Edit", "MainMenu"), this);
 	m_pEditMenu->setStatusTip(tr("Search Results Edit Operations", "MainMenu"));
 	// ----
-	m_pActionCopyVerseEntry = m_pEditMenu->addAction(tr("Copy &Entries", "MainMenu"), this, SLOT(en_copyVerseEntry()));
-	m_pActionCopyVerseEntry->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_T));
-	m_pActionCopyVerseEntry->setStatusTip(tr("Copy Entries for the selected Search Results to the clipboard", "MainMenu"));
-	m_pActionCopyVerseEntry->setEnabled(false);
-	m_pEditMenuLocal->addAction(m_pActionCopyVerseEntry);
-	m_pActionCopyVerseText = m_pEditMenu->addAction(tr("Copy &Verse Text", "MainMenu"), this, SLOT(en_copyVerseText()));
-	m_pActionCopyVerseText->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_V));
-	m_pActionCopyVerseText->setStatusTip(tr("Copy Verse Text for the selected Search Results to the clipboard", "MainMenu"));
+	m_pActionCopyVerseText = m_pEditMenu->addAction(QIcon(":/res/copy_verses_128.png"), tr("&Copy Verse", "MainMenu"), this, SLOT(en_copyVerseText()));
+	m_pActionCopyVerseText->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_C));
+	m_pActionCopyVerseText->setStatusTip(tr("Copy the selected verses with their references", "MainMenu"));
 	m_pActionCopyVerseText->setEnabled(false);
 	m_pEditMenuLocal->addAction(m_pActionCopyVerseText);
-	m_pActionCopyRaw = m_pEditMenu->addAction(tr("Copy Raw Verse &Text (No headings)", "MainMenu"), this, SLOT(en_copyRaw()));
-	m_pActionCopyRaw->setStatusTip(tr("Copy selected Search Results as raw phrase words to the clipboard", "MainMenu"));
-	m_pActionCopyRaw->setEnabled(false);
-	m_pEditMenuLocal->addAction(m_pActionCopyRaw);
-	m_pActionCopyVeryRaw = m_pEditMenu->addAction(tr("Copy Very Ra&w Verse Text (No punctuation)", "MainMenu"), this, SLOT(en_copyVeryRaw()));
-	m_pActionCopyVeryRaw->setStatusTip(tr("Copy selected Search Results as very raw (no punctuation) phrase words to the clipboard", "MainMenu"));
-	m_pActionCopyVeryRaw->setEnabled(false);
-	m_pEditMenuLocal->addAction(m_pActionCopyVeryRaw);
-	// ----
-	m_pEditMenu->addSeparator();
-	m_pEditMenuLocal->addSeparator();
-	m_pActionCopyVerseHeadings = m_pEditMenu->addAction(tr("Copy &References", "MainMenu"), this, SLOT(en_copyVerseHeadings()));
-	m_pActionCopyVerseHeadings->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_C));
-	m_pActionCopyVerseHeadings->setStatusTip(tr("Copy Verse References for the selected Search Results to the clipboard", "MainMenu"));
-	m_pActionCopyVerseHeadings->setEnabled(false);
-	m_pEditMenuLocal->addAction(m_pActionCopyVerseHeadings);
-	m_pActionCopyReferenceDetails = m_pEditMenu->addAction(tr("Copy Reference Detai&ls (Word/Phrase Counts)", "MainMenu"), this, SLOT(en_copyReferenceDetails()));
-	m_pActionCopyReferenceDetails->setStatusTip(tr("Copy the Word/Phrase Reference Details (Counts) for the selected Search Results to the clipboard", "MainMenu"));
-	m_pActionCopyReferenceDetails->setEnabled(false);
-	m_pEditMenuLocal->addAction(m_pActionCopyReferenceDetails);
-	m_pActionCopyComplete = m_pEditMenu->addAction(tr("Copy &Complete Verse Text and Reference Details", "MainMenu"), this, SLOT(en_copyComplete()));
-	m_pActionCopyComplete->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_B));
-	m_pActionCopyComplete->setStatusTip(tr("Copy Complete Verse Text and Reference Details (Counts) for the selected Search Results to the clipboard", "MainMenu"));
-	m_pActionCopyComplete->setEnabled(false);
-	m_pEditMenuLocal->addAction(m_pActionCopyComplete);
+	m_pActionCopyVerseEntry = m_pEditMenu->addAction(tr("Copy &Entry", "MainMenu"), this, SLOT(en_copyVerseEntry()));		// Only shown with Notes and Cross References
+	m_pActionCopyVerseEntry->setStatusTip(tr("Copy the selected note or cross reference", "MainMenu"));
+	m_pActionCopyVerseEntry->setEnabled(false);
+	m_pActionCopyVerseEntry->setVisible(false);
+	m_pEditMenuLocal->addAction(m_pActionCopyVerseEntry);
 	// ----
 	m_pEditMenu->addSeparator();
 	m_pEditMenuLocal->addSeparator();
@@ -531,81 +504,47 @@ void CSearchResultsTreeView::en_copyVerseEntry() const
 
 	QClipboard *clipboard = QApplication::clipboard();
 	clipboard->setMimeData(mime);
-	displayCopyCompleteToolTip();
+	displayCopyCompleteToolTip(tr("entry", "MainMenu"));
 }
 
 void CSearchResultsTreeView::en_copyVerseText() const
 {
-	QMimeData *mime = vlmodel()->mimeDataFromVerseText(getSelectedVerses(), true);
-	Q_ASSERT(mime != nullptr);
-	if (mime == nullptr) return;
+	// Copies in the same format as from the Bible text, one verse after another:
+	QModelIndexList lstVerses = getSelectedVerses();
+	vlmodel()->sortModelIndexList(lstVerses, true);
+	if (lstVerses.isEmpty()) return;
 
-	QClipboard *clipboard = QApplication::clipboard();
-	clipboard->setMimeData(mime);
-	displayCopyCompleteToolTip();
+	const CBibleDatabasePtr pBibleDatabase = vlmodel()->bibleDatabase();
+	const CPersistentSettings *pSettings = CPersistentSettings::instance();
+	QString strText;
+	QString strHtml;
+	QString strReference;
+	for (const QModelIndex &index : lstVerses) {
+		CRelIndex ndxVerse = vlmodel()->logicalIndexForModelIndex(index);
+		if (!ndxVerse.isSet()) continue;
+		ndxVerse.setWord(1);
+		QTextDocument docVerse;
+		CTextNavigator navigator(pBibleDatabase, docVerse);
+		navigator.setDocumentToFormattedVerses(TPhraseTagList(TPhraseTag(ndxVerse, 1)));
+		if (!strText.isEmpty()) strText += (pSettings->searchResultsAddBlankLineBetweenVerses() ? "\n\n" : "\n");
+		strText += docVerse.toPlainText();
+		if (!strHtml.isEmpty() && pSettings->searchResultsAddBlankLineBetweenVerses()) strHtml += "<br />\n";
+		strHtml += docVerse.toHtml();
+		ndxVerse.setWord(0);
+		strReference = pBibleDatabase->PassageReferenceText(ndxVerse, true);
+	}
+	if (strText.isEmpty()) return;
+
+	QMimeData *mime = new QMimeData();
+	if (pSettings->copyMimeType() != CMTE_HTML) mime->setText(strText);
+	if (pSettings->copyMimeType() != CMTE_TEXT) mime->setHtml(strHtml);
+	QApplication::clipboard()->setMimeData(mime);
+	displayCopyCompleteToolTip((lstVerses.size() == 1) ? strReference : tr("%1 verses", "MainMenu").arg(lstVerses.size()));
 }
 
-void CSearchResultsTreeView::en_copyRaw() const
+void CSearchResultsTreeView::displayCopyCompleteToolTip(const QString &strWhat) const
 {
-	QMimeData *mime = vlmodel()->mimeDataFromRawVerseText(getSelectedVerses(), false);
-	Q_ASSERT(mime != nullptr);
-	if (mime == nullptr) return;
-
-	QClipboard *clipboard = QApplication::clipboard();
-	clipboard->setMimeData(mime);
-	displayCopyCompleteToolTip();
-}
-
-void CSearchResultsTreeView::en_copyVeryRaw() const
-{
-	QMimeData *mime = vlmodel()->mimeDataFromRawVerseText(getSelectedVerses(), true);
-	Q_ASSERT(mime != nullptr);
-	if (mime == nullptr) return;
-
-	QClipboard *clipboard = QApplication::clipboard();
-	clipboard->setMimeData(mime);
-	displayCopyCompleteToolTip();
-}
-
-void CSearchResultsTreeView::en_copyVerseHeadings() const
-{
-	QModelIndexList lstVerses = (((vlmodel()->viewMode() == CVerseListModel::VVME_CROSSREFS) ||
-								 (vlmodel()->viewMode() == CVerseListModel::VVME_USERNOTES)) ? getSelectedEntries() : getSelectedVerses());
-
-	QMimeData *mime = vlmodel()->mimeDataFromVerseHeadings(lstVerses, true);
-	Q_ASSERT(mime != nullptr);
-	if (mime == nullptr) return;
-
-	QClipboard *clipboard = QApplication::clipboard();
-	clipboard->setMimeData(mime);
-	displayCopyCompleteToolTip();
-}
-
-void CSearchResultsTreeView::en_copyReferenceDetails() const
-{
-	QMimeData *mime = vlmodel()->mimeDataFromReferenceDetails(getSelectedVerses());
-	Q_ASSERT(mime != nullptr);
-	if (mime == nullptr) return;
-
-	QClipboard *clipboard = QApplication::clipboard();
-	clipboard->setMimeData(mime);
-	displayCopyCompleteToolTip();
-}
-
-void CSearchResultsTreeView::en_copyComplete() const
-{
-	QMimeData *mime = vlmodel()->mimeDataFromCompleteVerseDetails(getSelectedVerses());
-	Q_ASSERT(mime != nullptr);
-	if (mime == nullptr) return;
-
-	QClipboard *clipboard = QApplication::clipboard();
-	clipboard->setMimeData(mime);
-	displayCopyCompleteToolTip();
-}
-
-void CSearchResultsTreeView::displayCopyCompleteToolTip() const
-{
-	new CNotificationToolTip(1500, m_ptLastTrackPosition, tr("Text Copied to Clipboard", "MainMenu"), viewport());
+	new CNotificationToolTip(1500, m_ptLastTrackPosition, tr("Copied %1", "MainMenu").arg(strWhat), viewport());
 }
 
 // ----------------------------------------------------------------------------
@@ -1095,26 +1034,16 @@ void CSearchResultsTreeView::handle_selectionChanged()
 
 	nNumResultsSelected = lstSelectedItems.size();
 	bool bHaveVerses = (getSelectedVerses().size() > 0);
-	bool bInSearchResultsMode = ((vlmodel()->viewMode() == CVerseListModel::VVME_SEARCH_RESULTS) ||
-								 (vlmodel()->viewMode() == CVerseListModel::VVME_SEARCH_RESULTS_EXCLUDED));
+	m_pActionCopyVerseEntry->setVisible((vlmodel()->viewMode() == CVerseListModel::VVME_USERNOTES) ||
+										(vlmodel()->viewMode() == CVerseListModel::VVME_CROSSREFS));
 
 	if (nNumResultsSelected) {
 		m_pActionCopyVerseEntry->setEnabled(true);
 		m_pActionCopyVerseText->setEnabled(bHaveVerses);
-		m_pActionCopyRaw->setEnabled(bHaveVerses);
-		m_pActionCopyVeryRaw->setEnabled(bHaveVerses);
-		m_pActionCopyVerseHeadings->setEnabled(true);
-		m_pActionCopyReferenceDetails->setEnabled(bInSearchResultsMode);
-		m_pActionCopyComplete->setEnabled(bInSearchResultsMode);
 		m_pActionClearSelection->setEnabled(true);
 	} else {
 		m_pActionCopyVerseEntry->setEnabled(false);
 		m_pActionCopyVerseText->setEnabled(false);
-		m_pActionCopyRaw->setEnabled(false);
-		m_pActionCopyVeryRaw->setEnabled(false);
-		m_pActionCopyVerseHeadings->setEnabled(false);
-		m_pActionCopyReferenceDetails->setEnabled(false);
-		m_pActionCopyComplete->setEnabled(false);
 		m_pActionClearSelection->setEnabled(false);
 	}
 	// Only allow navigation, note adding, cross-refs, etc on a node (verse or otherwise)
@@ -1129,7 +1058,7 @@ void CSearchResultsTreeView::handle_selectionChanged()
 			parentCanOpener()->actionCrossRefsEditor()->setEnabled(bEditableNode);
 			const QList<QAction *> lstHighlightActions = parentCanOpener()->highlighterButtons()->actions();
 			for (int ndxHighlight = 0; ndxHighlight < lstHighlightActions.size(); ++ndxHighlight) {
-				lstHighlightActions.at(ndxHighlight)->setEnabled(bInSearchResultsMode && vlmodel()->showHighlightersInSearchResults() && bHaveVerses);
+				lstHighlightActions.at(ndxHighlight)->setEnabled((vlmodel()->viewMode() == CVerseListModel::VVME_SEARCH_RESULTS) && vlmodel()->showHighlightersInSearchResults() && bHaveVerses);
 			}
 		}
 	}
@@ -1537,7 +1466,7 @@ CSearchResults::CSearchResults(CBibleDatabasePtr pBibleDatabase, QWidget *parent
 	// Set Outgoing Pass-Through Signals:
 	connect(m_pSearchResultsTreeView, SIGNAL(searchResultActivated(QModelIndex)), this, SIGNAL(searchResultActivated(QModelIndex)));
 	connect(m_pSearchResultsTreeView, SIGNAL(gotoIndex(TPhraseTag)), this, SIGNAL(gotoIndex(TPhraseTag)));
-	connect(m_pSearchResultsTreeView, SIGNAL(currentItemChanged()), this, SIGNAL(setDetailsEnable()));
+	connect(m_pSearchResultsTreeView, SIGNAL(currentItemChanged()), this, SIGNAL(selectedResultChanged()));
 	connect(m_pSearchResultsTreeView, SIGNAL(currentItemChanged()), this, SIGNAL(setGematriaEnable()));
 
 	connect(m_pSearchResultsTreeView, SIGNAL(activatedSearchResults()), this, SIGNAL(activatedSearchResults()));

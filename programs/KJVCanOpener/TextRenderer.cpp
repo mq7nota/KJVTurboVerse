@@ -1555,7 +1555,7 @@ QString CTextRenderer::generateTextForFormattedVerses(const CBibleDatabase *pBib
 				if (CPersistentSettings::instance()->verseNumbersInBold()) scriptureHTML.endBold();
 
 				if ((CPersistentSettings::instance()->verseNumberDelimiterMode() != RDME_NO_NUMBER) ||
-					(vrmeMode == VRME_FF)) {
+					((vrmeMode == VRME_FF) && (ndx != ndxFirst))) {			// Without numbers, this space only goes between verses
 					scriptureHTML.appendLiteralText(" ");
 				}
 			}

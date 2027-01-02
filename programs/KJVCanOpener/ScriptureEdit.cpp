@@ -35,6 +35,9 @@
 #include "ToolTipEdit.h"
 #include "BusyCursor.h"
 #include "NotificationToolTip.h"
+
+#include <QIcon>
+#include <QKeyEvent>
 #include "myApplication.h"
 #include "KJVCanOpener.h"
 #include "HighlighterButtons.h"
@@ -103,15 +106,8 @@ CScriptureText<T,U>::CScriptureText(CBibleDatabasePtr pBibleDatabase, QWidget *p
 		m_navigator(pBibleDatabase, (qobject_cast<QTextEdit *>(this) ? *qobject_cast<QTextEdit *>(this) : m_RubeTextEditor), T::useToolTipEdit()),
 		m_bDoPlainCopyOnly(false),
 		m_pEditMenu(nullptr),
-		m_pActionCopy(nullptr),
-		m_pActionCopyPlain(nullptr),
 		m_pActionCopyRaw(nullptr),
-		m_pActionCopyVeryRaw(nullptr),
 		m_pActionCopyVerses(nullptr),
-		m_pActionCopyVersesPlain(nullptr),
-		m_pActionCopyReferenceDetails(nullptr),
-		m_pActionCopyPassageStatistics(nullptr),
-		m_pActionCopyEntirePassageDetails(nullptr),
 		m_pActionSelectAll(nullptr),
 		m_pActionFind(nullptr),
 		m_pActionFindNext(nullptr),
@@ -166,65 +162,21 @@ CScriptureText<T,U>::CScriptureText(CBibleDatabasePtr pBibleDatabase, QWidget *p
 
 	m_pEditMenu = new QMenu(QObject::tr("&Edit", "MainMenu"), this);
 	m_pEditMenu->setStatusTip(QObject::tr("Scripture Text Edit Operations", "MainMenu"));
-	m_pActionCopy = new QAction(QObject::tr("&Copy as shown", "MainMenu"), this);
-	m_pActionCopy->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_C));
-	m_pActionCopy->setStatusTip(QObject::tr("Copy selected passage browser text, as shown, to the clipboard", "MainMenu"));
-	m_pActionCopy->setEnabled(false);
-	m_pEditMenu->addAction(m_pActionCopy);
-	T::connect(m_pActionCopy, SIGNAL(triggered(bool)), this, SLOT(en_copy()));
-	T::connect(this, SIGNAL(copyAvailable(bool)), m_pActionCopy, SLOT(setEnabled(bool)));
-	m_pActionCopyPlain = new QAction(QObject::tr("Copy as shown (&plain)", "MainMenu"), this);
-	m_pActionCopyPlain->setStatusTip(QObject::tr("Copy selected passage browser text, as shown but without colors and fonts, to the clipboard", "MainMenu"));
-	m_pActionCopyPlain->setEnabled(false);
-	if (pTextEdit) m_pEditMenu->addAction(m_pActionCopyPlain);
-	T::connect(m_pActionCopyPlain, SIGNAL(triggered(bool)), this, SLOT(en_copyPlain()));
-	T::connect(this, SIGNAL(copyAvailable(bool)), m_pActionCopyPlain, SLOT(setEnabled(bool)));
-	if (pTextEdit) m_pEditMenu->addSeparator();
-	m_pActionCopyRaw = new QAction(QObject::tr("Copy Raw Verse &Text (No headings)", "MainMenu"), this);
-	m_pActionCopyRaw->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_T));
-	m_pActionCopyRaw->setStatusTip(QObject::tr("Copy selected passage browser text as raw phrase words to the clipboard", "MainMenu"));
-	m_pActionCopyRaw->setEnabled(false);
-	if (pTextEdit) m_pEditMenu->addAction(m_pActionCopyRaw);
-	T::connect(m_pActionCopyRaw, SIGNAL(triggered(bool)), this, SLOT(en_copyRaw()));
-	T::connect(this, SIGNAL(copyRawAvailable(bool)), m_pActionCopyRaw, SLOT(setEnabled(bool)));
-	m_pActionCopyVeryRaw = new QAction(QObject::tr("Copy Very Ra&w Verse Text (No punctuation)", "MainMenu"), this);
-	m_pActionCopyVeryRaw->setStatusTip(QObject::tr("Copy selected passage browser text as very raw (no punctuation) phrase words to the clipboard", "MainMenu"));
-	m_pActionCopyVeryRaw->setEnabled(false);
-	if (pTextEdit) m_pEditMenu->addAction(m_pActionCopyVeryRaw);
-	T::connect(m_pActionCopyVeryRaw, SIGNAL(triggered(bool)), this, SLOT(en_copyVeryRaw()));
-	T::connect(this, SIGNAL(copyRawAvailable(bool)), m_pActionCopyVeryRaw, SLOT(setEnabled(bool)));
-	if (pTextEdit) m_pEditMenu->addSeparator();
-	m_pActionCopyVerses = new QAction(QObject::tr("Copy as &Verses", "MainMenu"), this);
-	m_pActionCopyVerses->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_V));
-	m_pActionCopyVerses->setStatusTip(QObject::tr("Copy selected passage browser text as Formatted Verses to the clipboard", "MainMenu"));
+	m_pActionCopyVerses = new QAction(QIcon(":/res/copy_verses_128.png"), QObject::tr("&Copy Verse", "MainMenu"), this);
+	m_pActionCopyVerses->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_C));
+	m_pActionCopyVerses->setStatusTip(QObject::tr("Copy the whole verse (or verses) with the reference", "MainMenu"));
 	m_pActionCopyVerses->setEnabled(false);
-	if (pTextEdit) m_pEditMenu->addAction(m_pActionCopyVerses);
+	m_pEditMenu->addAction(m_pActionCopyVerses);
 	T::connect(m_pActionCopyVerses, SIGNAL(triggered(bool)), this, SLOT(en_copyVerses()));
 	T::connect(this, SIGNAL(copyVersesAvailable(bool)), m_pActionCopyVerses, SLOT(setEnabled(bool)));
-	m_pActionCopyVersesPlain = new QAction(QObject::tr("Copy as Verses (plai&n)", "MainMenu"), this);
-	m_pActionCopyVersesPlain->setStatusTip(QObject::tr("Copy selected passage browser text as Formatted Verses, but without colors and fonts, to the clipboard", "MainMenu"));
-	m_pActionCopyVersesPlain->setEnabled(false);
-	if (pTextEdit) m_pEditMenu->addAction(m_pActionCopyVersesPlain);
-	T::connect(m_pActionCopyVersesPlain, SIGNAL(triggered(bool)), this, SLOT(en_copyVersesPlain()));
-	T::connect(this, SIGNAL(copyVersesAvailable(bool)), m_pActionCopyVersesPlain, SLOT(setEnabled(bool)));
-	if (pTextEdit) m_pEditMenu->addSeparator();
-	m_pActionCopyReferenceDetails = new QAction(QObject::tr("Copy &Reference Details (Word/Phrase)", "MainMenu"), this);
-	m_pActionCopyReferenceDetails->setStatusTip(QObject::tr("Copy the Word/Phrase Reference Details in the passage browser to the clipboard", "MainMenu"));
-	m_pActionCopyReferenceDetails->setEnabled(false);
-	if (pTextEdit) m_pEditMenu->addAction(m_pActionCopyReferenceDetails);
-	T::connect(m_pActionCopyReferenceDetails, SIGNAL(triggered(bool)), this, SLOT(en_copyReferenceDetails()));
-	m_pActionCopyPassageStatistics = new QAction(QObject::tr("Copy Passage Stat&istics (Book/Chapter/Verse)", "MainMenu"), this);
-	m_pActionCopyPassageStatistics->setStatusTip(QObject::tr("Copy the Book/Chapter/Verse Passage Statistics in the passage browser to the clipboard", "MainMenu"));
-	m_pActionCopyPassageStatistics->setEnabled(false);
-	if (pTextEdit) m_pEditMenu->addAction(m_pActionCopyPassageStatistics);
-	T::connect(m_pActionCopyPassageStatistics, SIGNAL(triggered(bool)), this, SLOT(en_copyPassageStatistics()));
-	m_pActionCopyEntirePassageDetails = new QAction(QObject::tr("Copy Entire Passage Detai&ls", "MainMenu"), this);
-	m_pActionCopyEntirePassageDetails->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_B));
-	m_pActionCopyEntirePassageDetails->setStatusTip(QObject::tr("Copy both the Word/Phrase Reference Detail and Book/Chapter/Verse Statistics in the passage browser to the clipboard", "MainMenu"));
-	m_pActionCopyEntirePassageDetails->setEnabled(false);
-	if (pTextEdit) m_pEditMenu->addAction(m_pActionCopyEntirePassageDetails);
-	T::connect(m_pActionCopyEntirePassageDetails, SIGNAL(triggered(bool)), this, SLOT(en_copyEntirePassageDetails()));
-	if (pTextEdit) m_pEditMenu->addSeparator();
+	m_pActionCopyRaw = new QAction(QObject::tr("Copy Highlighted &Words", "MainMenu"), this);
+	m_pActionCopyRaw->setShortcut(QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_C));
+	m_pActionCopyRaw->setStatusTip(QObject::tr("Copy only the highlighted words", "MainMenu"));
+	m_pActionCopyRaw->setEnabled(false);
+	m_pEditMenu->addAction(m_pActionCopyRaw);
+	T::connect(m_pActionCopyRaw, SIGNAL(triggered(bool)), this, SLOT(en_copyRaw()));
+	T::connect(this, SIGNAL(copyRawAvailable(bool)), m_pActionCopyRaw, SLOT(setEnabled(bool)));
+	m_pEditMenu->addSeparator();
 	// TODO : If we can figure out how to make select all work with LiteHtml, add this back:
 	m_pActionSelectAll = new QAction(QObject::tr("Select &All", "MainMenu"), this);
 	m_pActionSelectAll->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_A));
@@ -671,6 +623,17 @@ bool CScriptureText<T,U>::event(QEvent *ev)
 			setSpeechActionEnables();
 		}
 #endif
+	} else if (ev->type() == QEvent::KeyPress) {
+		// The text widget would otherwise take Ctrl+C itself and copy just what's highlighted:
+		QKeyEvent *pKeyEvent = static_cast<QKeyEvent *>(ev);
+		if (pKeyEvent->matches(QKeySequence::Copy)) {
+			en_copyVerses();
+			return true;
+		}
+		if ((pKeyEvent->key() == Qt::Key_C) && (pKeyEvent->modifiers() == (Qt::ControlModifier | Qt::ShiftModifier))) {
+			en_copyRaw();
+			return true;
+		}
 	} else if (ev->type() == QEvent::FocusOut) {
 		QFocusEvent *pFocusEvent = static_cast<QFocusEvent *>(ev);
 		if ((parentCanOpener() != nullptr) &&
@@ -915,19 +878,9 @@ void CScriptureText<T,U>::en_customContextMenuRequested(const QPoint &pos)
 	setLastActiveTag();
 	m_navigator.highlightCursorFollowTag(m_CursorFollowHighlighter, TPhraseTagList(m_tagLast));
 	QMenu *menu = new QMenu(this);
-	menu->addAction(m_pActionCopy);
+	menu->addAction(m_pActionCopyVerses);
+	menu->addAction(m_pActionCopyRaw);
 	if (pTextEdit) {
-		menu->addAction(m_pActionCopyPlain);
-		menu->addSeparator();
-		menu->addAction(m_pActionCopyRaw);
-		menu->addAction(m_pActionCopyVeryRaw);
-		menu->addSeparator();
-		menu->addAction(m_pActionCopyVerses);
-		menu->addAction(m_pActionCopyVersesPlain);
-		menu->addSeparator();
-		menu->addAction(m_pActionCopyReferenceDetails);
-		menu->addAction(m_pActionCopyPassageStatistics);
-		menu->addAction(m_pActionCopyEntirePassageDetails);
 		// TODO : If we can figure out how to make select all work with LiteHtml, add this back:
 		menu->addSeparator();
 		menu->addAction(m_pActionSelectAll);
@@ -957,22 +910,6 @@ void CScriptureText<T,U>::en_customContextMenuRequested(const QPoint &pos)
 		pActionNavigator->setEnabled(true);
 		pActionNavigator->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_G));
 	}
-	if (pTextEdit) {
-		menu->addSeparator();
-		QAction *pActionDetails = menu->addAction(QIcon(":/res/Windows-View-Detail-icon-48.png"), QObject::tr("View &Details...", "MainMenu"));
-		pActionDetails->setEnabled(haveDetails());
-		pActionDetails->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_D));
-		T::connect(pActionDetails, SIGNAL(triggered()), this, SLOT(showDetails()));
-
-#ifdef USE_GEMATRIA
-		if (TBibleDatabaseList::useGematria()) {
-			QAction *pActionGematria = menu->addAction(QIcon(":/res/Gematria-icon-2.jpg"), QObject::tr("View &Gematria...", "MainMenu"));
-			pActionGematria->setEnabled(haveGematria());
-			T::connect(pActionGematria, SIGNAL(triggered()), this, SLOT(showGematria()));
-		}
-#endif
-	}
-
 #ifndef USE_ASYNC_DIALOGS
 	menu->exec(T::viewport()->mapToGlobal(pos));
 	delete menu;
@@ -1099,9 +1036,6 @@ void CScriptureText<T,U>::updateSelection(bool bForceDetailUpdate)
 	setSpeechActionEnables();
 #endif
 
-	m_pActionCopyReferenceDetails->setEnabled(haveSelection() || m_tagLast.isSet());
-	m_pActionCopyPassageStatistics->setEnabled(haveSelection() || m_tagLast.isSet());
-	m_pActionCopyEntirePassageDetails->setEnabled(haveSelection() || m_tagLast.isSet());
 
 	m_bDoingSelectionChange = false;
 }
@@ -1249,20 +1183,7 @@ void CScriptureText<T,U>::en_copy()
 	m_bDoingPopup = false;
 	clearHighlighting();
 	T::copy();
-	displayCopyCompleteToolTip();
-}
-
-template<class T, class U>
-void CScriptureText<T,U>::en_copyPlain()
-{
-	// Clear highlighting before copy so we don't have the cursor follow highlighter
-	//		copied in the middle of our copied text
-	m_bDoingPopup = false;
-	clearHighlighting();
-	m_bDoPlainCopyOnly = true;		// Do plaintext only so user can paste into Word without changing its format, for example
-	T::copy();
-	m_bDoPlainCopyOnly = false;
-	displayCopyCompleteToolTip();
+	displayCopyCompleteToolTip(QObject::tr("words", "MainMenu"));
 }
 
 template<class T, class U>
@@ -1275,97 +1196,30 @@ void CScriptureText<T,U>::en_copyRaw()
 	// TODO : Copy list of tags for multi-selection?
 	CMimeHelper::addPhraseTagToMimeData(mime, selection().primarySelection());
 	QApplication::clipboard()->setMimeData(mime);
-	displayCopyCompleteToolTip();
-}
-
-template<class T, class U>
-void CScriptureText<T,U>::en_copyVeryRaw()
-{
-	if (!haveSelection()) return;
-	QMimeData *mime = new QMimeData();
-	QString strText = m_lstSelectedPhrases.phraseRaw(CPersistentSettings::instance()->searchResultsAddBlankLineBetweenVerses() ? CSelectedPhraseList::PCME_NEWLINE_TWO : CSelectedPhraseList::PCME_NEWLINE);
-	mime->setText(strText);
-	// TODO : Copy list of tags for multi-selection?
-	CMimeHelper::addPhraseTagToMimeData(mime, selection().primarySelection());
-	QApplication::clipboard()->setMimeData(mime);
-	displayCopyCompleteToolTip();
+	displayCopyCompleteToolTip(QObject::tr("words", "MainMenu"));
 }
 
 template<class T, class U>
 void CScriptureText<T,U>::en_copyVerses()
 {
-	if (haveSelection() || (m_tagLast.relIndex().isSet() && ((m_tagLast.relIndex().verse() != 0) || (m_tagLast.relIndex().word() != 0)))) copyVersesCommon(false);
+	if (haveSelection() || (m_tagLast.relIndex().isSet() && ((m_tagLast.relIndex().verse() != 0) || (m_tagLast.relIndex().word() != 0)))) copyVersesCommon();
 }
 
 template<class T, class U>
-void CScriptureText<T,U>::en_copyVersesPlain()
-{
-	if (haveSelection() || (m_tagLast.relIndex().isSet() && ((m_tagLast.relIndex().verse() != 0) || (m_tagLast.relIndex().word() != 0)))) copyVersesCommon(true);
-}
-
-template<class T, class U>
-void CScriptureText<T,U>::en_copyReferenceDetails()
-{
-	QMimeData *mime = new QMimeData();
-	if ((CPersistentSettings::instance()->copyMimeType() == CMTE_ALL) ||
-		(CPersistentSettings::instance()->copyMimeType() == CMTE_TEXT)) {
-		mime->setText(m_navigator.getToolTip(TETE_DETAILS, m_tagLast, selection(), TTE_REFERENCE_ONLY, true));
-	}
-	if ((CPersistentSettings::instance()->copyMimeType() == CMTE_ALL) ||
-		(CPersistentSettings::instance()->copyMimeType() == CMTE_HTML)) {
-		mime->setHtml(m_navigator.getToolTip(TETE_DETAILS, m_tagLast, selection(), TTE_REFERENCE_ONLY, false));
-	}
-	// TODO : Copy list of tags for multi-selection?
-	CMimeHelper::addPhraseTagToMimeData(mime, selection().primarySelection());
-	QApplication::clipboard()->setMimeData(mime);
-	displayCopyCompleteToolTip();
-}
-
-template<class T, class U>
-void CScriptureText<T,U>::en_copyPassageStatistics()
-{
-	QMimeData *mime = new QMimeData();
-	if ((CPersistentSettings::instance()->copyMimeType() == CMTE_ALL) ||
-		(CPersistentSettings::instance()->copyMimeType() == CMTE_TEXT)) {
-		mime->setText(m_navigator.getToolTip(TETE_DETAILS, m_tagLast, selection(), TTE_STATISTICS_ONLY, true));
-	}
-	if ((CPersistentSettings::instance()->copyMimeType() == CMTE_ALL) ||
-		(CPersistentSettings::instance()->copyMimeType() == CMTE_HTML)) {
-		mime->setHtml(m_navigator.getToolTip(TETE_DETAILS, m_tagLast, selection(), TTE_STATISTICS_ONLY, false));
-	}
-	// TODO : Copy list of tags for multi-selection?
-	CMimeHelper::addPhraseTagToMimeData(mime, selection().primarySelection());
-	QApplication::clipboard()->setMimeData(mime);
-	displayCopyCompleteToolTip();
-}
-
-template<class T, class U>
-void CScriptureText<T,U>::en_copyEntirePassageDetails()
-{
-	QMimeData *mime = new QMimeData();
-	if ((CPersistentSettings::instance()->copyMimeType() == CMTE_ALL) ||
-		(CPersistentSettings::instance()->copyMimeType() == CMTE_TEXT)) {
-		mime->setText(m_navigator.getToolTip(TETE_DETAILS, m_tagLast, selection(), TTE_COMPLETE, true));
-	}
-	if ((CPersistentSettings::instance()->copyMimeType() == CMTE_ALL) ||
-		(CPersistentSettings::instance()->copyMimeType() == CMTE_HTML)) {
-		mime->setHtml(m_navigator.getToolTip(TETE_DETAILS, m_tagLast, selection(), TTE_COMPLETE, false));
-	}
-	// TODO : Copy list of tags for multi-selection?
-	CMimeHelper::addPhraseTagToMimeData(mime, selection().primarySelection());
-	QApplication::clipboard()->setMimeData(mime);
-	displayCopyCompleteToolTip();
-}
-
-template<class T, class U>
-void CScriptureText<T,U>::copyVersesCommon(bool bPlainOnly)
+void CScriptureText<T,U>::copyVersesCommon()
 {
 	Q_ASSERT(!m_pBibleDatabase.isNull());
 
 	QTextDocument docFormattedVerses;
 	CTextNavigator navigator(m_pBibleDatabase, docFormattedVerses);
+	CRelIndex ndxFirst = m_tagLast.relIndex();
+	CRelIndex ndxLast = ndxFirst;
 	if (haveSelection()) {
 		navigator.setDocumentToFormattedVerses(selection());
+		const TPhraseTag tagPrimary = selection().primarySelection();
+		ndxFirst = tagPrimary.relIndex();
+		ndxLast = ndxFirst;
+		if (tagPrimary.count() > 1) ndxLast = m_pBibleDatabase->DenormalizeIndex(m_pBibleDatabase->NormalizeIndex(ndxFirst) + tagPrimary.count() - 1);
 	} else {
 		TPhraseTag tagVerse = m_tagLast;
 		if (tagVerse.relIndex().word() == 0) tagVerse.relIndex().setWord(1);
@@ -1374,23 +1228,33 @@ void CScriptureText<T,U>::copyVersesCommon(bool bPlainOnly)
 
 	QMimeData *mime = new QMimeData();
 	if ((CPersistentSettings::instance()->copyMimeType() == CMTE_ALL) ||
-		(CPersistentSettings::instance()->copyMimeType() == CMTE_TEXT) ||
-		(bPlainOnly)) {
+		(CPersistentSettings::instance()->copyMimeType() == CMTE_TEXT)) {
 		mime->setText(docFormattedVerses.toPlainText());
 	}
 	if ((CPersistentSettings::instance()->copyMimeType() == CMTE_ALL) ||
 		(CPersistentSettings::instance()->copyMimeType() == CMTE_HTML)) {
-		if (!bPlainOnly) mime->setHtml(docFormattedVerses.toHtml());
+		mime->setHtml(docFormattedVerses.toHtml());
 	}
 	QApplication::clipboard()->setMimeData(mime);
-	displayCopyCompleteToolTip();
+
+	ndxFirst.setWord(0);
+	ndxLast.setWord(0);
+	QString strReference = m_pBibleDatabase->PassageReferenceText(ndxFirst, true);
+	if (ndxFirst.index() != ndxLast.index()) {
+		if ((ndxFirst.book() == ndxLast.book()) && (ndxFirst.chapter() == ndxLast.chapter())) {
+			strReference += QString("-%1").arg(ndxLast.verse());
+		} else {
+			strReference += QString(" - %1").arg(m_pBibleDatabase->PassageReferenceText(ndxLast, true));
+		}
+	}
+	displayCopyCompleteToolTip(strReference);
 }
 
 template<class T, class U>
-void CScriptureText<T,U>::displayCopyCompleteToolTip() const
+void CScriptureText<T,U>::displayCopyCompleteToolTip(const QString &strWhat) const
 {
 	QPoint ptPos = T::mapToGlobal(m_ptLastTrackPosition);
-	new CNotificationToolTip(1500, ptPos, QObject::tr("Text Copied to Clipboard", "MainMenu"), T::viewport());
+	new CNotificationToolTip(1500, ptPos, QObject::tr("Copied %1", "MainMenu").arg(strWhat), T::viewport());
 }
 
 // ----------------------------------------------------------------------------
