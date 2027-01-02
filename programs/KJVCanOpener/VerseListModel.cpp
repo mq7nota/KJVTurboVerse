@@ -2937,6 +2937,7 @@ void CSearchResultsProcess::copyBackInclusionData(CSearchResultsData &searchResu
 #endif
 		}
 	}
+	searchResultsData.m_bHavePhraseNotFound = m_bHavePhraseNotFound;
 	searchResultsData.m_SearchCriteria = m_SearchCriteria;
 	lstVerseIndexes.clear();
 	lstVerseIndexes.reserve(m_pMapVersesIncl->size());
@@ -3059,7 +3060,10 @@ void CSearchResultsProcess::buildScopedResultsFromParsedPhrases()
 	//		we'll toss results for the lowest until we get a match.  When any list hits
 	//		its end, we're done and can break out since we have no more matches
 
-	bool bDone = (nNumPhrases == 0);		// We're done if we have no phrases (or phrases with results)
+	// We're done if we have no phrases (or phrases with results).  And when phrases must be found together,
+	//		one that isn't in the text at all means there's nothing to find:
+	bool bDone = ((nNumPhrases == 0) ||
+					(m_bHavePhraseNotFound && (m_SearchCriteria.searchScopeMode() != CSearchCriteria::SSME_UNSCOPED)));
 	while (!bDone) {
 		uint32_t nMaxScope = 0;
 		bool bDoneAll = true;
@@ -3229,7 +3233,7 @@ QString CSearchResultsSummary::summaryDisplayText(CBibleDatabasePtr pBibleDataba
 	// ------------------------------------------------------------------------
 
 	if (!bExcluded) {
-		if (numTotalSearchPhrases() == 0) return QString();
+		if ((numTotalSearchPhrases() == 0) && !m_bHavePhraseNotFound) return QString();
 		if (m_nSearchVerses == 0) {
 			strResults += CSearchResults::tr("No verses found", "Statistics");
 		} else if (m_nSearchVerses == 1) {

@@ -154,6 +154,7 @@ public:
 	//		ExcludedSearchResults, this list will be the Excluded phrases:
 	CSearchCriteria m_SearchCriteria;			// Search criteria set at the time of generating these results
 	TParsedPhrasesList m_lstParsedPhrases;		// Pointer to Parsed phrases
+	bool m_bHavePhraseNotFound = false;			// True if an entered phrase (not excluded) isn't in the text at all, and so isn't in the list above
 };
 
 // ============================================================================
@@ -956,6 +957,7 @@ public:
 		m_nNumExcludedSearchPhrases = verseModel.searchResults(true).searchResultsData().m_lstParsedPhrases.size();
 		// ----
 		m_SearchCriteria = verseModel.searchResults(false).searchResultsData().m_SearchCriteria;		// Should match excluded as well
+		m_bHavePhraseNotFound = verseModel.searchResults(false).searchResultsData().m_bHavePhraseNotFound;
 		m_bValid = true;
 	}
 
@@ -996,6 +998,7 @@ private:
 	int m_nNumExcludedSearchPhrases;
 	CSearchCriteria m_SearchCriteria;
 	// ----
+	bool m_bHavePhraseNotFound = false;	// True if an entered phrase isn't in the text at all
 	bool m_bValid;						// Set to true when set from a search source
 };
 

@@ -393,8 +393,7 @@ void CSearchSpecWidget::en_closingSearchPhrase(CSearchPhraseEdit *pSearchPhrase)
 
 	bool bPhraseChanged = ((!pSearchPhrase->parsedPhrase()->isDuplicate()) &&
 							(!pSearchPhrase->parsedPhrase()->isDisabled()) &&
-							(pSearchPhrase->parsedPhrase()->GetNumberOfMatches() != 0) &&
-							(pSearchPhrase->parsedPhrase()->isCompleteMatch()));
+							(!pSearchPhrase->parsedPhrase()->phrase().trimmed().isEmpty()));
 
 	int ndx = m_lstSearchPhraseEditors.indexOf(pSearchPhrase);
 	Q_ASSERT(ndx != -1);
@@ -559,6 +558,7 @@ void CSearchSpecWidget::en_phraseChanged(CSearchPhraseEdit *pSearchPhrase)
 		pPhrase->ClearWithinPhraseTagSearchResults();
 		pPhrase->ClearScopedPhraseTagSearchResults();
 		if ((!pPhrase->isCompleteMatch()) || (pPhrase->GetNumberOfMatches() == 0)) {
+			if ((!pPhrase->isExcluded()) && (!pPhrase->phrase().trimmed().isEmpty())) aSearchResultsData.m_bHavePhraseNotFound = true;
 			continue;		// Don't include phrases that had no matches of themselves
 		}
 		// Check for phrases with the same text and ignore them:

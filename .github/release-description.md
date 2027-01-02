@@ -4,6 +4,7 @@
 - **Copying is simpler.** Ctrl+C copies the whole verse, or several, with the reference. Ctrl+Shift+C copies only the words you highlighted.
 - **Exclude means "does not contain".** Verses with an excluded word are left out.
 - **Counts are in verses**, such as "38 verses found".
+- A misspelled word now gives "No verses found" instead of being ignored
 - **New verse pulldown** next to the book and chapter
 - Starts with one search box, looking within the same verse. You can choose whether it reopens your last search (Settings > Configure).
 - Settings and About fit on smaller screens, with the less useful settings out of the way

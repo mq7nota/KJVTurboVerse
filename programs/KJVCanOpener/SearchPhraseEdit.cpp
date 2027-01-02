@@ -760,11 +760,14 @@ void CSearchPhraseEdit::en_phraseChanged()
 
 	m_phraseEntry.setFromPhrase(*pPhrase);
 
+	// Even a phrase that isn't in the text matters, because then nothing is found:
+	const bool bMeaningful = ((!pPhrase->phrase().trimmed().isEmpty()) && (!pPhrase->isDisabled()));
+
 	// If last time, this phrase didn't have anything meaningful, if it still doesn't
 	//		then there's no need to send a notification as the overall search results
 	//		still won't be affected:
 	if (!m_bLastPhraseChangeHadResults) {
-		if ((!pPhrase->isCompleteMatch()) || (pPhrase->GetNumberOfMatches() == 0) || (pPhrase->isDisabled())) {
+		if (!bMeaningful) {
 			pPhrase->setIsDuplicate(false);
 			pPhrase->ClearWithinPhraseTagSearchResults();
 			pPhrase->ClearScopedPhraseTagSearchResults();
@@ -775,7 +778,7 @@ void CSearchPhraseEdit::en_phraseChanged()
 		}
 	} else {
 		emit phraseChanged(this);
-		m_bLastPhraseChangeHadResults = ((pPhrase->isCompleteMatch()) && (pPhrase->GetNumberOfMatches() != 0) && (!pPhrase->isDisabled()));
+		m_bLastPhraseChangeHadResults = bMeaningful;
 	}
 
 	// Note: No need to call phraseStatisticsChanged() here as the parent
